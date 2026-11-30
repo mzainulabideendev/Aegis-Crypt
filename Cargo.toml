@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aegis-core",
+    "crates/aegis-primitives",
+    "crates/aegis-kdf",
+    "crates/aegis-kem",
+    "crates/aegis-keymanager",
+    "crates/aegis-file",
+    "crates/aegis-stream",
+    "crates/aegis-message",
+    "crates/aegis-format",
+    "crates/aegis-ffi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/aegiscrypt/aegiscrypt"
+description = "AegisCrypt: universal, cross-platform, open-source-first encryption ecosystem."
+
+[workspace.dependencies]
+zeroize = { version = "1.8", features = ["zeroize_derive"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
