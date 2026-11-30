@@ -18,7 +18,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.75"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/aegiscrypt/aegiscrypt"
+repository = "https://github.com/mzainulabideendev/Aegis-Crypt"
 description = "AegisCrypt: universal, cross-platform, open-source-first encryption ecosystem."
 
 [workspace.dependencies]
