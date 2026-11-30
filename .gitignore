@@ -1,0 +1,11 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+Cargo.lock
+/.cargo
+# Editor & OS
+.DS_Store
+Thumbs.db
+# IDE files
+.vscode/
+.idea/

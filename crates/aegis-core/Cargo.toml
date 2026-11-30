@@ -1,0 +1,15 @@
+[package]
+name = "aegis-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AegisCrypt core types: identifiers, errors, and secret handling."
+
+[dependencies]
+zeroize.workspace = true
+getrandom = "0.2"
+
+[dev-dependencies]
+hex = "0.4"

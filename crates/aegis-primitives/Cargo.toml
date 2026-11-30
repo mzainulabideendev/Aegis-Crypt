@@ -1,0 +1,11 @@
+[package]
+name = "aegis-primitives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AegisCrypt low-level cryptographic primitives backed by reviewed libraries."
+
+[dependencies]
+zeroize.workspace = true
