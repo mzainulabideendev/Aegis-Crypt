@@ -1,7 +1,6 @@
 # Roadmap
 
-- **Status:** Phase 0 complete; Phase 1 complete (literature review);
-  Phase 2 awaiting approval
+- **Status:** Phase 2A complete (original research); Phase 2B awaiting approval
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -16,7 +15,7 @@ yet.
 |---|---|---|
 | 0 | Project foundation and research charter | **Complete** (documents only) |
 | 1 | Cryptographic literature review | **Complete** (research only) |
-| 2 | Workspace validation, `aegis-core` hardening, and production primitives | **Awaiting approval** |
+| 2 | Original research (2A) and foundation engineering (2B) | **2A complete; 2B awaiting approval** |
 | 3 | Key derivation and encapsulation | Not started |
 | 4 | Container format and file encryption | Not started |
 | 5 | Streaming and messaging | Not started |
@@ -30,8 +29,8 @@ yet.
 
 A Cargo workspace, ten placeholder crates, an initial `aegis-core`, tests, and a CI
 workflow already existed before the formal Phase 0 gate. That content is preserved.
-It is treated as **unapproved pre-Phase-2 work**: Phase 2 formally validates and
-hardens it. Its existence is not evidence that Phase 2 is complete.
+It is treated as **unapproved pre-Phase-2B work**: Phase 2B formally validates and
+hardens it. Its existence is not evidence that Phase 2B is complete.
 
 ## Phase 0 — Project foundation and research charter (complete)
 
@@ -84,7 +83,33 @@ is designed or implemented; no production-readiness claim is made.
 **Explicit non-goals:** implementing primitives, selecting final parameters, or
 freezing the format.
 
-## Phase 2 — Workspace validation, `aegis-core` hardening, and production primitives (awaiting approval)
+## Phase 2 — Original research (2A, complete) and foundation engineering (2B, awaiting approval)
+
+### Phase 2A — Original cryptographic mathematical research (complete)
+
+**Goal:** test whether AC-Lattice, AC-Code, AC-Nonlinear, AC-Hash, or AC-Hybrid
+contains a construction with both a defensible security argument and a research
+advantage over the standardized alternative.
+
+Deliverables (research only, in `research/original/`):
+
+- `REPORT.md`-style stream documents with formal definitions, parameters, algorithms,
+  correctness arguments, assumptions, games, reduction analysis, complexity, attack
+  analysis, comparisons, and novelty assessment
+- `PRIOR_ART.md` — dated novelty search log and closest prior work
+- `REVIEW.md` — cross-stream comparison and rejection rationale
+- `UNCERTAINTIES.md` — unresolved proofs and unknowns
+
+**Result (met):** all five candidates were rejected. None has a new hardness result,
+a proof, or an advantage over the standardized construction. No candidate was
+implemented or integrated. See
+[`ADR-0009`](adr/ADR-0009-phase-2-research-rejections.md).
+
+**Exit criteria (met):** each stream has a formal candidate description, explicit
+assumptions and games, an honest reduction statement, a prior-art check, and a
+recorded verdict; no unproven candidate is called secure.
+
+### Phase 2B — Workspace validation, `aegis-core` hardening, and production primitives (awaiting approval)
 
 **Goal:** make the existing scaffold trustworthy and wrap reviewed implementations
 behind narrow, misuse-resistant APIs — without implementing cryptography.

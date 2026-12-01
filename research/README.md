@@ -15,6 +15,10 @@
 | [`literature_review/COMPARISON_MATRIX.md`](literature_review/COMPARISON_MATRIX.md) | Comparison of candidate research directions |
 | [`literature_review/OPEN_QUESTIONS.md`](literature_review/OPEN_QUESTIONS.md) | Questions the literature does not settle |
 | [`literature_review/RECOMMENDATIONS.md`](literature_review/RECOMMENDATIONS.md) | Concrete recommendations and proposed next steps |
+| [`original/README.md`](original/README.md) | Phase 2 original research: scope and verdicts |
+| [`original/REVIEW.md`](original/REVIEW.md) | Cross-stream comparison and rejection rationale |
+| [`original/PRIOR_ART.md`](original/PRIOR_ART.md) | Dated novelty search log |
+| [`original/UNCERTAINTIES.md`](original/UNCERTAINTIES.md) | Unresolved proofs and unknowns |
 
 ## Areas
 

@@ -3,10 +3,11 @@
 > **EXPERIMENTAL — NOT FOR PRODUCTION.** Questions and any future results here do
 > not affect AegisCrypt's production guarantees.
 
-- **Status:** Phase 1 review complete; questions remain open
+- **Status:** Phase 2A research complete; questions remain open
 - **Date:** 2026-12-01
 - **Related:** [`RESEARCH_CHARTER.md`](RESEARCH_CHARTER.md),
-  [`literature_review/OPEN_QUESTIONS.md`](literature_review/OPEN_QUESTIONS.md)
+  [`literature_review/OPEN_QUESTIONS.md`](literature_review/OPEN_QUESTIONS.md),
+  [`original/UNCERTAINTIES.md`](original/UNCERTAINTIES.md)
 
 Each question is falsifiable, has success criteria, and states why it matters. All
 are **open**. Nothing here is a commitment to implement a construction; a negative

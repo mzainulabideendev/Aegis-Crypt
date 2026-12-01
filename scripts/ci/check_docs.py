@@ -53,6 +53,17 @@ REQUIRED_FILES = [
     "research/hybrid/README.md",
     "research/security_proofs/README.md",
     "research/attack_analysis/README.md",
+    "research/original/README.md",
+    "research/original/METHOD.md",
+    "research/original/PRIOR_ART.md",
+    "research/original/AC-LATTICE.md",
+    "research/original/AC-CODE.md",
+    "research/original/AC-NONLINEAR.md",
+    "research/original/AC-HASH.md",
+    "research/original/AC-HYBRID.md",
+    "research/original/REVIEW.md",
+    "research/original/UNCERTAINTIES.md",
+    "docs/adr/ADR-0009-phase-2-research-rejections.md",
     "docs/ROADMAP.md",
     "docs/DEPENDENCY_POLICY.md",
     "docs/SECURE_DEVELOPMENT_POLICY.md",
@@ -167,6 +178,15 @@ def check_research_isolation(errors: list[str]) -> None:
                 errors.append(f"production crate depends on research: {rel}: {stripped}")
 
 
+def check_research_banners(errors: list[str]) -> None:
+    """Every original-research document must open with an experimental banner."""
+    for md in sorted((ROOT / "research" / "original").glob("*.md")):
+        head = md.read_text(encoding="utf-8", errors="replace")[:800]
+        if "EXPERIMENTAL" not in head:
+            rel = md.relative_to(ROOT).as_posix()
+            errors.append(f"missing experimental banner: {rel}")
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -175,6 +195,7 @@ def main() -> int:
     check_claims(errors)
     check_adr_index(errors)
     check_research_isolation(errors)
+    check_research_banners(errors)
 
     if errors:
         print("Repository checks FAILED:")
@@ -188,6 +209,7 @@ def main() -> int:
     print("  - no unqualified absolute security claims")
     print("  - all ADRs indexed")
     print("  - no production crate depends on research/")
+    print("  - all original-research documents carry the experimental banner")
     return 0
 
 

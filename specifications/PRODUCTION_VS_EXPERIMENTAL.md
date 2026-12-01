@@ -129,11 +129,14 @@ Before approving a change, reviewers ask:
 
 ## 8. Current status
 
-As of Phase 0:
+As of Phase 2A:
 
 - Production primitives are **not implemented**; `aegis-primitives` is a
   placeholder.
 - `aegis-core` contains only non-cryptographic foundation types and a secret
   buffer built on reviewed crates (`zeroize`, `getrandom`).
-- `research/` contains no implementations yet, only charters and questions.
+- `research/` contains literature review and Phase 2 formal research documents, but
+  **no implementations** of the candidates.
+- All five Phase 2 candidates were rejected for production; see
+  [`ADR-0009`](../docs/adr/ADR-0009-phase-2-research-rejections.md).
 - No original algorithm exists, and none may be added to production.
