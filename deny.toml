@@ -14,6 +14,9 @@ ignore = []
 # Permissive licenses pre-approved by docs/DEPENDENCY_POLICY.md.
 # Anything else requires explicit review.
 confidence-threshold = 0.93
+# The allowlist is policy-driven: we pre-approve compatible licenses even when a
+# given dependency graph does not currently use them.
+unused-allowed-license = "allow"
 allow = [
     "MIT",
     "Apache-2.0",
