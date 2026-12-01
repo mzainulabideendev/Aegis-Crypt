@@ -9,3 +9,5 @@ Thumbs.db
 # IDE files
 .vscode/
 .idea/
+# Local scratch clone
+/github push code/
