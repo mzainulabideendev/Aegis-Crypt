@@ -1,7 +1,8 @@
 # Roadmap
 
 - **Status:** Phase 2A complete (research); Phase 2B implementation complete (CI and
-  independent review pending)
+  independent review pending); requested experimental-prototype track blocked (no
+  approved candidate)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -18,6 +19,7 @@ yet.
 | 1 | Cryptographic literature review | **Complete** (research only) |
 | 2 | Original research (2A) and foundation engineering (2B) | **2A complete; 2B implementation complete, review pending** |
 | 3 | Key derivation and encapsulation | Not started |
+| — | Experimental prototype track (requested Phase 3) | **Blocked** (no approved candidate) |
 | 4 | Container format and file encryption | Not started |
 | 5 | Streaming and messaging | Not started |
 | 6 | Key management and C ABI | Not started |
@@ -143,9 +145,29 @@ primitive has KATs, negative tests, and documented limits. **Still outstanding:*
 CI execution on GitHub, fuzz runs, and two-reviewer approval. Until those are
 done, Phase 2B is not complete and Phase 3 must not start.
 
+## Experimental prototype track (requested as Phase 3) — blocked
+
+**Goal (requested):** implement reproducible prototypes of candidates approved at the
+end of Phase 2, with vectors, correctness tests, parameter validation, benchmarks, and
+experimental attack scripts.
+
+**Result:** blocked at the approval gate. Phase 2A rejected all five candidates, and
+no later ADR approved any for experimental prototyping. No prototype source, vectors,
+benchmarks, or attack scripts were created. See
+[`PHASE_3_PROTOTYPE_REPORT.md`](PHASE_3_PROTOTYPE_REPORT.md),
+[`ADR-0011`](adr/ADR-0011-phase-3-prototype-gate.md), and
+[`../research/prototypes/`](../research/prototypes/).
+
+**Exit criteria:** not met, because the precondition (an approved candidate) is
+absent. A future attempt requires a new ADR naming the candidate and a pre-registered
+evaluation plan. This track is separate from the roadmap's numbered Phase 3 below.
+
 ## Phase 3 — Key derivation and encapsulation (`aegis-kdf`, `aegis-kem`)
 
 **Goal:** password stretching and hybrid post-quantum key establishment.
+
+This production phase is **not started**. It is distinct from the experimental
+prototype track above and is gated on the Phase 2B review plus its own approval.
 
 Planned work:
 

@@ -6,9 +6,12 @@ individuals, developers, businesses, and organizations.
 > **Status: Phase 2B — Foundation engineering (implementation complete; CI and
 > independent review pending).** Reviewed AEAD, hash, HMAC, and HKDF wrappers now
 > exist in `aegis-primitives`. All Phase 2 original research candidates were
-> rejected for production. AegisCrypt is **not production-ready**, has **not been
-> independently audited**, and does **not** implement any original encryption
-> algorithm. Do not protect real data with it yet.
+> rejected for production. The requested Phase 3 experimental-prototype track is
+> **blocked** because no candidate was approved; no prototype code was added. See
+> [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
+> is **not production-ready**, has **not been independently audited**, and does
+> **not** implement any original encryption algorithm. Do not protect real data with
+> it yet.
 
 ---
 

@@ -63,8 +63,14 @@ REQUIRED_FILES = [
     "research/original/AC-HYBRID.md",
     "research/original/REVIEW.md",
     "research/original/UNCERTAINTIES.md",
+    "research/prototypes/README.md",
+    "research/prototypes/CANDIDATE_EVALUATION_MATRIX.md",
+    "research/prototypes/EVALUATION_PROTOCOL.md",
+    "research/prototypes/NEGATIVE_RESULTS.md",
+    "docs/PHASE_3_PROTOTYPE_REPORT.md",
     "docs/adr/ADR-0009-phase-2-research-rejections.md",
     "docs/adr/ADR-0010-primitive-backends.md",
+    "docs/adr/ADR-0011-phase-3-prototype-gate.md",
     "docs/PHASE_2B_REPORT.md",
     "fuzz/README.md",
     "docs/ROADMAP.md",
@@ -182,12 +188,13 @@ def check_research_isolation(errors: list[str]) -> None:
 
 
 def check_research_banners(errors: list[str]) -> None:
-    """Every original-research document must open with an experimental banner."""
-    for md in sorted((ROOT / "research" / "original").glob("*.md")):
-        head = md.read_text(encoding="utf-8", errors="replace")[:800]
-        if "EXPERIMENTAL" not in head:
-            rel = md.relative_to(ROOT).as_posix()
-            errors.append(f"missing experimental banner: {rel}")
+    """Research documents that make claims must open with an experimental banner."""
+    for directory in ("original", "prototypes"):
+        for md in sorted((ROOT / "research" / directory).glob("*.md")):
+            head = md.read_text(encoding="utf-8", errors="replace")[:800]
+            if "EXPERIMENTAL" not in head:
+                rel = md.relative_to(ROOT).as_posix()
+                errors.append(f"missing experimental banner: {rel}")
 
 
 def main() -> int:
@@ -212,7 +219,7 @@ def main() -> int:
     print("  - no unqualified absolute security claims")
     print("  - all ADRs indexed")
     print("  - no production crate depends on research/")
-    print("  - all original-research documents carry the experimental banner")
+    print("  - all original-research and prototype documents carry the experimental banner")
     return 0
 
 

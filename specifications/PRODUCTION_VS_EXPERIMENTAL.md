@@ -139,6 +139,10 @@ As of Phase 2B (implementation complete; review pending):
   **no implementations** of the rejected candidates.
 - All five Phase 2 research candidates were rejected for production; see
   [`ADR-0009`](../docs/adr/ADR-0009-phase-2-research-rejections.md).
+- The requested Phase 3 experimental-prototype track is **blocked**: no candidate was
+  approved, so no prototype code, vectors, benchmarks, or attack scripts exist. See
+  [`ADR-0011`](../docs/adr/ADR-0011-phase-3-prototype-gate.md) and
+  [`docs/PHASE_3_PROTOTYPE_REPORT.md`](../docs/PHASE_3_PROTOTYPE_REPORT.md).
 - No original algorithm exists, and none may be added to production.
 - Phase 2B is not fully complete: CI/MSRV execution, fuzz runs, and two-reviewer
   approval remain outstanding. See

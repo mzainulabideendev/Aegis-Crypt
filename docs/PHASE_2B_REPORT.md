@@ -123,3 +123,9 @@ after:
 2. two reviewers approve the wrappers and KATs;
 3. fuzz targets have been run for a documented period;
 4. the threat model and limits documentation are updated for the new API.
+
+Separately, the requested Phase 3 experimental-prototype track is blocked because no
+Phase 2 candidate was approved for prototyping. See
+[`ADR-0011`](adr/ADR-0011-phase-3-prototype-gate.md) and
+[`PHASE_3_PROTOTYPE_REPORT.md`](PHASE_3_PROTOTYPE_REPORT.md). That track does not
+replace the roadmap's Phase 3 above.

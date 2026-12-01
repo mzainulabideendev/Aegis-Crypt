@@ -19,6 +19,8 @@
 | [`original/REVIEW.md`](original/REVIEW.md) | Cross-stream comparison and rejection rationale |
 | [`original/PRIOR_ART.md`](original/PRIOR_ART.md) | Dated novelty search log |
 | [`original/UNCERTAINTIES.md`](original/UNCERTAINTIES.md) | Unresolved proofs and unknowns |
+| [`prototypes/README.md`](prototypes/README.md) | Requested Phase 3 experimental-prototype track (blocked: no approved candidate) |
+| [`prototypes/CANDIDATE_EVALUATION_MATRIX.md`](prototypes/CANDIDATE_EVALUATION_MATRIX.md) | Approval and evaluation status for every Phase 2 candidate |
 
 ## Areas
 
