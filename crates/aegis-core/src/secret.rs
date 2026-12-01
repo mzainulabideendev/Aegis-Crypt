@@ -50,13 +50,12 @@ pub const MAX_SECRET_LEN: usize = 1 << 30;
 /// A heap-backed secret buffer that zeroizes on drop.
 ///
 /// # Invariants
-/// - Contents are wiped on `Drop` (including during unwinding).
+/// - Contents are wiped on `Drop` (including during unwinding) by the inner
+///   [`Zeroizing`] buffer.
 /// - The inner buffer is never exposed mutably outside this crate.
 /// - Equality comparison is constant-time (`SecretBytes::ct_eq`).
 /// - Constant-time comparison of secret material is provided by
 ///   [`SecretBytes::ct_eq`] and [`constant_time_eq`].
-#[derive(Zeroize)]
-#[zeroize(drop)]
 pub struct SecretBytes {
     inner: Zeroizing<Vec<u8>>,
 }

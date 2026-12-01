@@ -12,6 +12,12 @@
 //! contracts that the rest of the workspace must honour. See the AegisCrypt
 //! security rules in the project README before adding any primitive here.
 
+#![cfg_attr(
+    not(test),
+    deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
+)]
+#![forbid(unsafe_code)]
+
 pub mod error;
 pub mod identifiers;
 pub mod metadata;

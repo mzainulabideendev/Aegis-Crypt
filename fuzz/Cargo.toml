@@ -1,0 +1,31 @@
+[package]
+name = "aegis-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+aegis-core = { path = "../crates/aegis-core" }
+aegis-primitives = { path = "../crates/aegis-primitives" }
+
+[[bin]]
+name = "aead_open"
+path = "fuzz_targets/aead_open.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "format_version"
+path = "fuzz_targets/format_version.rs"
+test = false
+doc = false
+bench = false
+
+# This is a separate workspace so that fuzzing dependencies never enter the
+# production lockfile or the MSRV gate.
+[workspace]

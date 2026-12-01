@@ -17,6 +17,7 @@ accepted: to change a decision, add a new ADR that supersedes the old one.
 | [0007](ADR-0007-docs-first-phase-gates.md) | Documentation-first phase gates | Accepted |
 | [0008](ADR-0008-fail-closed-errors.md) | Typed fail-closed errors, no panics in libraries | Accepted |
 | [0009](ADR-0009-phase-2-research-rejections.md) | Reject all Phase 2 original research candidates for production | Accepted |
+| [0010](ADR-0010-primitive-backends.md) | Primitive backends and exact version pinning | Accepted |
 
 ## Format
 

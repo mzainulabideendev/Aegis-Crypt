@@ -3,10 +3,12 @@
 **A universal, cross-platform, open-source-first encryption ecosystem** for
 individuals, developers, businesses, and organizations.
 
-> **Status: Phase 2A — Original Cryptographic Research (complete).** All five
-> research candidates were rejected for production. AegisCrypt is **not
-> production-ready**, has **not been independently audited**, and does **not**
-> implement any original encryption algorithm. Do not protect real data with it yet.
+> **Status: Phase 2B — Foundation engineering (implementation complete; CI and
+> independent review pending).** Reviewed AEAD, hash, HMAC, and HKDF wrappers now
+> exist in `aegis-primitives`. All Phase 2 original research candidates were
+> rejected for production. AegisCrypt is **not production-ready**, has **not been
+> independently audited**, and does **not** implement any original encryption
+> algorithm. Do not protect real data with it yet.
 
 ---
 
@@ -170,6 +172,8 @@ supported, audited, or safe to deploy.
 | [`research/literature_review/RECOMMENDATIONS.md`](research/literature_review/RECOMMENDATIONS.md) | Prioritized recommendations |
 | [`research/original/README.md`](research/original/README.md) | Phase 2 original research and verdicts |
 | [`research/original/REVIEW.md`](research/original/REVIEW.md) | Why all five candidates were rejected |
+| [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) | Phase 2B work, test evidence, and limitations |
+| [`docs/adr/ADR-0010-primitive-backends.md`](docs/adr/ADR-0010-primitive-backends.md) | Reviewed primitive backends and version pinning |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
 | [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |
 | [`docs/SECURE_DEVELOPMENT_POLICY.md`](docs/SECURE_DEVELOPMENT_POLICY.md) | Secure SDLC and release rules |

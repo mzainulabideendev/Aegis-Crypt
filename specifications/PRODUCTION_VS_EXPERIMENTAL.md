@@ -1,6 +1,6 @@
 # Production versus Experimental
 
-- **Status:** Phase 0 baseline, version 1.0
+- **Status:** Phase 0 baseline, version 1.0; current status reflects Phase 2B
 - **Date:** 2026-12-01
 - **Related:** [`ADR-0003`](../docs/adr/ADR-0003-reviewed-primitives-only.md), [`ADR-0005`](../docs/adr/ADR-0005-research-separation.md), [`RESEARCH_CHARTER`](../research/RESEARCH_CHARTER.md)
 
@@ -129,14 +129,17 @@ Before approving a change, reviewers ask:
 
 ## 8. Current status
 
-As of Phase 2A:
+As of Phase 2B (implementation complete; review pending):
 
-- Production primitives are **not implemented**; `aegis-primitives` is a
-  placeholder.
-- `aegis-core` contains only non-cryptographic foundation types and a secret
-  buffer built on reviewed crates (`zeroize`, `getrandom`).
-- `research/` contains literature review and Phase 2 formal research documents, but
-  **no implementations** of the candidates.
-- All five Phase 2 candidates were rejected for production; see
+- `aegis-primitives` wraps reviewed RustCrypto AEAD, hash, HMAC, and HKDF
+  implementations. It implements no primitive itself and is **not audited**.
+- `aegis-core` contains non-cryptographic foundation types and a secret buffer
+  built on reviewed crates (`zeroize`, `getrandom`).
+- `research/` contains the literature review and Phase 2 formal research, but
+  **no implementations** of the rejected candidates.
+- All five Phase 2 research candidates were rejected for production; see
   [`ADR-0009`](../docs/adr/ADR-0009-phase-2-research-rejections.md).
 - No original algorithm exists, and none may be added to production.
+- Phase 2B is not fully complete: CI/MSRV execution, fuzz runs, and two-reviewer
+  approval remain outstanding. See
+  [`docs/PHASE_2B_REPORT.md`](../docs/PHASE_2B_REPORT.md).

@@ -5,6 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt aegis-ffi crate."
+description = "AegisCrypt C ABI scaffold (placeholder; no ABI yet)."
 
 [dependencies]

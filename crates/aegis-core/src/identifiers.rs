@@ -13,25 +13,41 @@
 pub const MAGIC: [u8; 8] = *b"AEGCRYPT";
 
 /// A major/minor version pair for an encrypted-format revision.
+///
+/// Construction is fallible: the reserved `0.x` series is rejected. Fields are
+/// private so an invalid version cannot be built by struct literal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct FormatVersion {
-    /// Major format revision; a change here breaks backward compatibility.
-    pub major: u16,
-    /// Minor format revision; additive and compatible within the same major.
-    pub minor: u16,
+    major: u16,
+    minor: u16,
 }
 
 impl FormatVersion {
     /// The current format revision produced by this build.
     pub const CURRENT: Self = FormatVersion { major: 1, minor: 0 };
 
-    /// Constructs a new version. Major must be >= 1; minor may be 0.
+    /// Constructs a version, or returns `None` for the reserved `0.x` series.
     ///
-    /// The `0.x` series is reserved and never valid for a released format.
+    /// Major must be at least 1; any minor value is accepted.
     #[must_use]
-    pub const fn new(major: u16, minor: u16) -> Self {
-        debug_assert!(major > 0, "format major version must be >= 1");
-        FormatVersion { major, minor }
+    pub const fn try_new(major: u16, minor: u16) -> Option<Self> {
+        if major == 0 {
+            None
+        } else {
+            Some(FormatVersion { major, minor })
+        }
+    }
+
+    /// Major format revision; a change here breaks backward compatibility.
+    #[must_use]
+    pub const fn major(self) -> u16 {
+        self.major
+    }
+
+    /// Minor format revision; additive and compatible within the same major.
+    #[must_use]
+    pub const fn minor(self) -> u16 {
+        self.minor
     }
 
     /// Encodes to the canonical 4-byte wire form (major, minor, both big-endian).
@@ -52,10 +68,7 @@ impl FormatVersion {
     pub fn from_bytes(b: [u8; 4]) -> Option<Self> {
         let major = u16::from_be_bytes([b[0], b[1]]);
         let minor = u16::from_be_bytes([b[2], b[3]]);
-        if major == 0 {
-            return None;
-        }
-        Some(FormatVersion { major, minor })
+        FormatVersion::try_new(major, minor)
     }
 }
 
@@ -134,21 +147,21 @@ impl core::fmt::Display for AlgorithmId {
 mod tests {
     use super::*;
 
+    fn version(major: u16, minor: u16) -> FormatVersion {
+        FormatVersion::try_new(major, minor).unwrap()
+    }
+
     #[test]
     fn version_roundtrip_wire() {
         let v = FormatVersion::CURRENT;
-        assert_eq!(v, FormatVersion { major: 1, minor: 0 });
+        assert_eq!(v, version(1, 0));
+        assert_eq!(v.major(), 1);
+        assert_eq!(v.minor(), 0);
         assert_eq!(FormatVersion::from_bytes(v.to_bytes()), Some(v));
         // Big-endian: major=1 -> [0, 1], minor=1 -> [0, 1]
-        assert_eq!(
-            FormatVersion::from_bytes([0, 1, 0, 1]),
-            Some(FormatVersion { major: 1, minor: 1 })
-        );
+        assert_eq!(FormatVersion::from_bytes([0, 1, 0, 1]), Some(version(1, 1)));
         // major=2 -> [0, 2], minor=3 -> [0, 3]
-        assert_eq!(
-            FormatVersion::from_bytes([0, 2, 0, 3]),
-            Some(FormatVersion { major: 2, minor: 3 })
-        );
+        assert_eq!(FormatVersion::from_bytes([0, 2, 0, 3]), Some(version(2, 3)));
     }
 
     #[test]
@@ -156,16 +169,15 @@ mod tests {
         // Major version 0 is reserved and never valid (big-endian: [0,0] major).
         assert_eq!(FormatVersion::from_bytes([0, 0, 0, 0]), None);
         assert_eq!(FormatVersion::from_bytes([0, 0, 0, 1]), None);
+        assert_eq!(FormatVersion::try_new(0, 0), None);
+        assert_eq!(FormatVersion::try_new(0, 7), None);
         // Minor of 0 is valid (major=1).
-        assert_eq!(
-            FormatVersion::from_bytes([0, 1, 0, 0]),
-            Some(FormatVersion { major: 1, minor: 0 })
-        );
+        assert_eq!(FormatVersion::from_bytes([0, 1, 0, 0]), Some(version(1, 0)));
     }
 
     #[test]
     fn version_display() {
-        assert_eq!(FormatVersion::new(2, 3).to_string(), "2.3");
+        assert_eq!(version(2, 3).to_string(), "2.3");
         assert_eq!(FormatVersion::CURRENT.to_string(), "1.0");
     }
 

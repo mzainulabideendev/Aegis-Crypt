@@ -5,6 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt aegis-kdf crate."
+description = "AegisCrypt key-derivation scaffold (placeholder; no cryptography yet)."
 
 [dependencies]

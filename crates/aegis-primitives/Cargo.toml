@@ -5,7 +5,18 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt low-level cryptographic primitives backed by reviewed libraries."
+description = "AegisCrypt primitive wrappers over reviewed RustCrypto implementations."
 
 [dependencies]
 zeroize.workspace = true
+aes-gcm.workspace = true
+chacha20poly1305.workspace = true
+aead.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+hmac.workspace = true
+hkdf.workspace = true
+digest.workspace = true
+
+[dev-dependencies]
+hex = "0.4"

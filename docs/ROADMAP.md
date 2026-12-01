@@ -1,6 +1,7 @@
 # Roadmap
 
-- **Status:** Phase 2A complete (original research); Phase 2B awaiting approval
+- **Status:** Phase 2A complete (research); Phase 2B implementation complete (CI and
+  independent review pending)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -15,7 +16,7 @@ yet.
 |---|---|---|
 | 0 | Project foundation and research charter | **Complete** (documents only) |
 | 1 | Cryptographic literature review | **Complete** (research only) |
-| 2 | Original research (2A) and foundation engineering (2B) | **2A complete; 2B awaiting approval** |
+| 2 | Original research (2A) and foundation engineering (2B) | **2A complete; 2B implementation complete, review pending** |
 | 3 | Key derivation and encapsulation | Not started |
 | 4 | Container format and file encryption | Not started |
 | 5 | Streaming and messaging | Not started |
@@ -83,7 +84,7 @@ is designed or implemented; no production-readiness claim is made.
 **Explicit non-goals:** implementing primitives, selecting final parameters, or
 freezing the format.
 
-## Phase 2 — Original research (2A, complete) and foundation engineering (2B, awaiting approval)
+## Phase 2 — Original research (2A, complete) and foundation engineering (2B, implementation complete)
 
 ### Phase 2A — Original cryptographic mathematical research (complete)
 
@@ -109,7 +110,7 @@ implemented or integrated. See
 assumptions and games, an honest reduction statement, a prior-art check, and a
 recorded verdict; no unproven candidate is called secure.
 
-### Phase 2B — Workspace validation, `aegis-core` hardening, and production primitives (awaiting approval)
+### Phase 2B — Workspace validation, `aegis-core` hardening, and production primitives (implementation complete; review pending)
 
 **Goal:** make the existing scaffold trustworthy and wrap reviewed implementations
 behind narrow, misuse-resistant APIs — without implementing cryptography.
@@ -130,9 +131,17 @@ Planned work, in order:
 9. Add known-answer tests, negative tests, fuzz targets for decoders and tag
    handling, and precise parameter/limit documentation.
 
-**Exit criteria:** all CI jobs green on supported toolchains; no placeholder crate
-claims functionality it lacks; every primitive has KATs, negative tests, documented
-limits, and two-reviewer approval; no custom primitive implementations.
+**Result:** the workspace is validated locally, `aegis-core` panic paths are
+removed, and reviewed AEAD/hash/HMAC/HKDF wrappers exist with KATs, negative
+tests, and fuzz targets. Both stable and MSRV 1.75 builds/tests pass locally.
+See [`PHASE_2B_REPORT.md`](PHASE_2B_REPORT.md) and
+[`ADR-0010`](adr/ADR-0010-primitive-backends.md).
+
+**Exit criteria (partially met):** local `fmt`, `clippy`, tests, docs, build, and
+MSRV 1.75 pass; no placeholder crate claims functionality it lacks; every
+primitive has KATs, negative tests, and documented limits. **Still outstanding:**
+CI execution on GitHub, fuzz runs, and two-reviewer approval. Until those are
+done, Phase 2B is not complete and Phase 3 must not start.
 
 ## Phase 3 — Key derivation and encapsulation (`aegis-kdf`, `aegis-kem`)
 
