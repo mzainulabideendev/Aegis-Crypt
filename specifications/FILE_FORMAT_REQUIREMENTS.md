@@ -1,15 +1,17 @@
 # File Format Requirements
 
-- **Status:** Phase 0 requirements baseline, version 1.0
+- **Status:** requirements baseline, version 1.0; implementation draft documented
 - **Date:** 2026-12-01
 - **Scope:** requirements for the AegisCrypt container format, version 1 (`AEGIS
   v1`)
-- **Implementation status:** not implemented. This document specifies **what the
-  format must achieve**, not the final byte layout.
+- **Implementation status:** a v1 implementation draft exists. The normative
+  byte-level draft is [`AEGISCRYPT_FILE_FORMAT_V1.md`](AEGISCRYPT_FILE_FORMAT_V1.md);
+  it has not received independent review and is not a conformance or production
+  readiness claim.
 
-The byte-level specification will be a separate normative document once these
-requirements are reviewed. Until then, no implementation may claim conformance to
-"AegisCrypt v1".
+The byte-level draft is not final until it passes independent review and the
+remaining conformance work is complete. Do not claim conformance to "AegisCrypt
+v1" based only on this implementation.
 
 ## 1. Conventions
 

@@ -5,6 +5,14 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt file-encryption scaffold (placeholder; no file I/O yet)."
+description = "AegisCrypt authenticated chunked file and folder encryption."
 
 [dependencies]
+aegis-core.workspace = true
+aegis-format.workspace = true
+aegis-kdf.workspace = true
+aegis-kem.workspace = true
+aegis-primitives.workspace = true
+rand_core.workspace = true
+hex = "0.4"
+zeroize.workspace = true

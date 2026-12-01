@@ -4,9 +4,12 @@
 individuals, developers, businesses, and organizations.
 
 > **Status: Phase 2B implementation is complete; CI and independent review are
-> pending.** The requested Phase 4 cryptographic core is implemented, but its
-> validation and independent review gates remain open. AEAD, hash, KDF, KEM,
-> key-management contracts, and provider interfaces are present. All Phase 2 original research candidates were
+> pending.** The requested Phase 4 cryptographic core and requested Phase 5
+> secure file/folder engine are implementation drafts; their validation and
+> independent review gates remain open. The file engine has a fixed v1 format,
+> authenticated chunking, password and single-recipient wrapping, and
+> no-clobber output publication. AEAD, hash, KDF, KEM, key-management
+> contracts, and provider interfaces are present. All Phase 2 original research candidates were
 > rejected for production. The requested Phase 3 experimental-prototype track is
 > **blocked** because no candidate was approved; no prototype code was added. See
 > [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
@@ -169,6 +172,7 @@ supported, audited, or safe to deploy.
 | [`specifications/PRODUCTION_VS_EXPERIMENTAL.md`](specifications/PRODUCTION_VS_EXPERIMENTAL.md) | Separation rules and promotion gates |
 | [`specifications/CRYPTOGRAPHIC_ARCHITECTURE.md`](specifications/CRYPTOGRAPHIC_ARCHITECTURE.md) | Layered design and primitive choices |
 | [`specifications/FILE_FORMAT_REQUIREMENTS.md`](specifications/FILE_FORMAT_REQUIREMENTS.md) | Requirements for container format v1 |
+| [`specifications/AEGISCRYPT_FILE_FORMAT_V1.md`](specifications/AEGISCRYPT_FILE_FORMAT_V1.md) | Implemented v1 file-container draft, layout, limits, and failure semantics |
 | [`research/RESEARCH_CHARTER.md`](research/RESEARCH_CHARTER.md) | Rules for original research |
 | [`research/RESEARCH_QUESTIONS.md`](research/RESEARCH_QUESTIONS.md) | Open research questions |
 | [`research/literature_review/REPORT.md`](research/literature_review/REPORT.md) | Phase 1 cryptographic literature review |
@@ -179,6 +183,7 @@ supported, audited, or safe to deploy.
 | [`research/original/REVIEW.md`](research/original/REVIEW.md) | Why all five candidates were rejected |
 | [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) | Phase 2B work, test evidence, and limitations |
 | [`docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md) | Requested Phase 4 core, provider maturity, test evidence, and open review gates |
+| [`tests/vectors/`](tests/vectors/) | Deterministic password and recipient file-container vectors |
 | [`docs/adr/ADR-0010-primitive-backends.md`](docs/adr/ADR-0010-primitive-backends.md) | Reviewed primitive backends and version pinning |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
 | [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |

@@ -5,6 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt container-format scaffold (placeholder; no encoder yet)."
+description = "Strict AegisCrypt v1 encrypted file container format."
 
 [dependencies]

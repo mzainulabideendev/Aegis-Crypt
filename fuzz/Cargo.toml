@@ -10,6 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 aegis-core = { path = "../crates/aegis-core" }
+aegis-format = { path = "../crates/aegis-format" }
 aegis-primitives = { path = "../crates/aegis-primitives" }
 
 [[bin]]
@@ -22,6 +23,13 @@ bench = false
 [[bin]]
 name = "format_version"
 path = "fuzz_targets/format_version.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "container_v1"
+path = "fuzz_targets/container_v1.rs"
 test = false
 doc = false
 bench = false

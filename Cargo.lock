@@ -28,6 +28,16 @@ version = "0.1.0"
 [[package]]
 name = "aegis-file"
 version = "0.1.0"
+dependencies = [
+ "aegis-core",
+ "aegis-format",
+ "aegis-kdf",
+ "aegis-kem",
+ "aegis-primitives",
+ "hex",
+ "rand_core",
+ "zeroize",
+]
 
 [[package]]
 name = "aegis-format"

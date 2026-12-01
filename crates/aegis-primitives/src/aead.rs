@@ -138,6 +138,40 @@ pub struct ManagedCiphertext {
 }
 
 impl ManagedCiphertext {
+    /// Reconstructs a validated ciphertext from canonical serialized fields.
+    ///
+    /// Callers must bind the nonce to their expected sequence and authenticate
+    /// all format fields through the supplied [`AeadContext`].
+    pub fn from_parts(
+        algorithm: AeadAlgorithm,
+        nonce: &[u8],
+        ciphertext: &[u8],
+    ) -> Result<Self, PrimitiveError> {
+        if nonce.len() != algorithm.nonce_len() {
+            return Err(PrimitiveError::InvalidNonceLength {
+                expected: algorithm.nonce_len(),
+                actual: nonce.len(),
+            });
+        }
+        if ciphertext.len() < algorithm.tag_len() {
+            return Err(PrimitiveError::InvalidCiphertextLength {
+                minimum: algorithm.tag_len(),
+                actual: ciphertext.len(),
+            });
+        }
+        if ciphertext.len() > MAX_AEAD_PLAINTEXT_LEN + algorithm.tag_len() {
+            return Err(PrimitiveError::InputTooLarge {
+                maximum: MAX_AEAD_PLAINTEXT_LEN + algorithm.tag_len(),
+                actual: ciphertext.len(),
+            });
+        }
+        Ok(Self {
+            algorithm,
+            nonce: nonce.to_vec(),
+            ciphertext: ciphertext.to_vec(),
+        })
+    }
+
     /// Algorithm used to encrypt this value.
     #[must_use]
     pub const fn algorithm(&self) -> AeadAlgorithm {

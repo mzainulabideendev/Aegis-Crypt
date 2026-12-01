@@ -52,6 +52,9 @@ x25519-dalek = "=2.0.1"
 # Internal AegisCrypt crates.
 aegis-core = { path = "crates/aegis-core", version = "0.1.0" }
 aegis-primitives = { path = "crates/aegis-primitives", version = "0.1.0" }
+aegis-kdf = { path = "crates/aegis-kdf", version = "0.1.0" }
+aegis-kem = { path = "crates/aegis-kem", version = "0.1.0" }
+aegis-format = { path = "crates/aegis-format", version = "0.1.0" }
 
 [profile.release]
 opt-level = 3

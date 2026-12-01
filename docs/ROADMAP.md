@@ -2,8 +2,9 @@
 
 - **Status:** Phase 2A complete (research); Phase 2B implementation complete (CI and
   independent review pending); requested Phase 4 cryptographic-core implementation
-  present (validation and independent review pending); requested experimental
-  prototype track blocked (no approved candidate)
+  present (validation and independent review pending); requested Phase 5 file
+  engine draft present (validation and independent review pending); requested
+  experimental prototype track blocked (no approved candidate)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -21,7 +22,7 @@ yet.
 | 2 | Original research (2A) and foundation engineering (2B) | **2A complete; 2B implementation complete, review pending** |
 | 3 | Key derivation and encapsulation | Not started |
 | — | Experimental prototype track (requested Phase 3) | **Blocked** (no approved candidate) |
-| 4 | Container format and file encryption | Not started |
+| 4 | Container format and file encryption | **Implementation draft present; validation and review pending** |
 | 5 | Streaming and messaging | Not started |
 | 6 | Key management and C ABI | Not started |
 | 7 | Language SDKs | Not started |
@@ -36,7 +37,21 @@ in [`PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md
 This requested milestone is separate from the numbered roadmap Phase 4 (container
 format and file encryption) below. The cryptographic wrappers and provider
 interfaces are implemented, but validation gates, external review, and production
-readiness are **not** complete. No container or file-encryption work was done.
+readiness are **not** complete. The separately requested file-encryption work is
+tracked below.
+
+### Requested Phase 5 — Secure File and Folder Encryption
+
+The requested file/folder engine and fixed v1 container draft are implemented in
+`aegis-file` and `aegis-format`. This user-requested milestone maps to the
+numbered roadmap Phase 4, not the roadmap's numbered Phase 5 (streaming and
+messaging). It includes single-file and recursive folder operations, password
+and single-recipient wrapping, authenticated chunk records and manifest,
+bounded parsing, no-clobber publication, and deterministic password-profile
+vectors. Its state is an **implementation draft**: independent cryptographic,
+format, and filesystem review, full fuzz campaigns, recipient interoperability
+vectors, and cross-implementation interoperability remain outstanding. It is
+not production ready.
 
 ### Note on pre-existing scaffolding
 
