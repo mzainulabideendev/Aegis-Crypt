@@ -1,16 +1,34 @@
 # AegisCrypt
 
-**A universal, cross-platform, open-source-first encryption ecosystem**  
-for individuals, developers, businesses, and organizations.
+**A universal, cross-platform, open-source-first encryption ecosystem** for
+individuals, developers, businesses, and organizations.
+
+> **Status: Phase 0 — Project Foundation.** AegisCrypt is **not production-ready**,
+> has **not been independently audited**, and does **not** implement any original
+> encryption algorithm. Do not protect real data with it yet.
 
 ---
 
+## Why AegisCrypt
+
+Cryptographic tooling is fragmented: file encryption, messaging, key management,
+and SDKs usually come from different vendors with different formats, threat
+assumptions, and quality levels. AegisCrypt's goal is a single, carefully
+engineered ecosystem in which a file encrypted on Windows can be decrypted on
+macOS, Linux, Android, or iOS, and in which developers can use the same reviewed
+core through several language SDKs.
+
+AegisCrypt is **not** an attempt to invent a new cipher for production use. The
+production platform is built only from established, reviewed algorithms. Original
+cryptographic research is permitted in a clearly separated `research/` area and
+must never be confused with production cryptography.
+
 ## Vision
 
-AegisCrypt provides a reliable cryptographic platform for:
+AegisCrypt aims to provide a reliable cryptographic platform for:
 
 - File and folder encryption
-- Large-file chunked encryption
+- Large-file chunked and streaming encryption
 - Password-protected encryption
 - Public-key / recipient-based encryption
 - Secure messaging and data streams
@@ -22,37 +40,89 @@ AegisCrypt provides a reliable cryptographic platform for:
 - CLI automation
 - Cross-platform desktop and mobile applications
 
-## Security Posture
+## Scope
 
-AegisCrypt follows **non-negotiable security rules**:
+### In scope
 
-1. **No invented security claims** — we do not describe algorithms as "unbreakable"
-2. **Established primitives only** for production — AES-256-GCM, XChaCha20-Poly1305, HKDF, Argon2id, ML-KEM, ML-DSA, SLH-DSA from reviewed libraries
-3. **Strict separation** between production code and experimental research
-4. **Authenticated encryption** for all confidentiality
-5. **Zero logging of secrets** — keys, passwords, plaintext, or cryptographic material
-6. **OS-native secure key storage**
-7. **Versioned formats** — no silent breaking changes
-7. **Independent review required** before any original construction enters production
+- A versioned, language-neutral encrypted container format
+- A Rust core implementing the format with reviewed primitives
+- Streaming and random-access decryption of large files
+- Password-based and recipient (public-key) encryption
+- Post-quantum hybrid key establishment and signatures where libraries are mature
+- OS-native key storage integration
+- A C ABI and SDKs for .NET, Python, Kotlin/JVM, Swift, and C++
+- CLI, desktop, and mobile applications
+- Test vectors, fuzzing, differential tests, and interoperability suites
+- Documentation, threat modeling, and an audit program
 
-See [SECURITY.md](SECURITY.md) for the full rule set.
+### Out of scope (for now and in some cases permanently)
 
-## Repository Structure
+- Designing or deploying a proprietary encryption algorithm
+- Replacing TLS, Signal, or other established protocols
+- Hardware security modules or certified hardware tokens
+- FIPS 140-3 certification (may be evaluated later; not claimed now)
+- Protection against a compromised operating system or a user who hands over keys
+- Anonymity networks
+- DRM or content-restriction systems
+- Backdoors, key escrow, or lawful-intercept functionality
+
+## Platforms
+
+| Platform | Target | Status |
+|---|---|---|
+| Windows 10/11 | Desktop app, CLI, Rust core, C ABI | Scaffold only |
+| macOS 12+ | Desktop app, CLI, Rust core, C ABI | Scaffold only |
+| Linux (glibc/musl) | CLI, server, Rust core, C ABI | Scaffold only |
+| Android 10+ | Mobile app, Kotlin SDK | Scaffold only |
+| iOS 15+ | Mobile app, Swift SDK | Scaffold only |
+| .NET 8+ | SDK over C ABI | Scaffold only |
+| Python 3.9+ | SDK over C ABI | Scaffold only |
+| C++17 | SDK over C ABI | Scaffold only |
+
+No platform is currently supported for production use. See
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for the delivery gates.
+
+## Security positioning
+
+AegisCrypt follows non-negotiable security rules:
+
+1. **No invented security claims.** No algorithm, format, or release is described
+   with absolute marketing claims about being impossible to break.
+2. **Established primitives only in production.** AES-256-GCM,
+   XChaCha20-Poly1305, HKDF, Argon2id, ML-KEM, ML-DSA, and SLH-DSA are taken from
+   reviewed libraries; AegisCrypt does not implement them from scratch.
+3. **Strict separation between production code and experimental research.**
+4. **Authenticated encryption for all confidentiality.**
+5. **No logging of secrets.** Keys, passwords, plaintext, and derived material are
+   never written to logs or error messages.
+6. **OS-native secure key storage** where a key must persist.
+7. **Versioned formats.** No silent breaking changes and no silent algorithm
+   downgrades.
+8. **Independent review required** before any original construction may influence
+   production code.
+9. **Honest limitations.** The threat model states what is protected, what is not,
+   and which assumptions must hold.
+
+See [`SECURITY.md`](SECURITY.md) for reporting, and
+[`specifications/THREAT_MODEL.md`](specifications/THREAT_MODEL.md) for the formal
+threat model.
+
+### What AegisCrypt does not claim
+
+- It is not "secure" in the absolute sense. Security is defined relative to the
+  threat model and the assumptions in that model.
+- It is not audited, certified, or bug-free.
+- It cannot protect data on a compromised endpoint, against a keylogger, or
+  against a user who discloses their own keys.
+- Post-quantum does not mean "quantum-proof"; it means the construction targets
+  resistance to known quantum algorithms under stated assumptions.
+
+## Repository structure
 
 ```
 AegisCrypt/
-├── research/           # Original cryptographic research (NOT for production)
-│   ├── mathematics/
-│   ├── lattice/        # AC-Lattice: lattice-based constructions
-│   ├── code_based/     # AC-Code: code-based constructions
-│   ├── nonlinear/      # AC-Nonlinear: symmetric nonlinear permutations
-│   ├── hash_based/     # AC-Hash: hash-based constructions
-│   ├── hybrid/         # AC-Hybrid: careful assumption combinations
-│   ├── security_proofs/
-│   └── attack_analysis/
-├── specifications/     # Formal specs for production formats & protocols
-├── crates/             # Rust workspace (production cryptographic core)
-│   ├── aegis-core/         # Identifiers, errors, secret handling (THIS PHASE)
+├── crates/                 # Rust workspace (production cryptographic core)
+│   ├── aegis-core/         # Identifiers, errors, secret handling
 │   ├── aegis-primitives/   # Low-level primitives (reviewed libraries)
 │   ├── aegis-kdf/          # Key derivation functions
 │   ├── aegis-kem/          # Key encapsulation mechanisms
@@ -62,68 +132,70 @@ AegisCrypt/
 │   ├── aegis-message/      # Secure messaging
 │   ├── aegis-format/       # Versioned container formats
 │   └── aegis-ffi/          # C ABI for cross-language SDKs
-├── applications/
-│   ├── desktop/        # Flutter/Dart desktop app
-│   ├── mobile/         # Flutter/Dart mobile app
-│   └── cli/            # Command-line interface
-├── sdk/
-│   ├── dotnet/         # C# SDK
-│   ├── python/         # Python SDK
-│   ├── kotlin/         # Kotlin/JVM SDK
-│   ├── swift/          # Swift SDK
-│   └── cpp/            # C++ SDK
-├── tests/
-│   ├── vectors/        # Test vectors
-│   ├── interoperability/
-│   ├── fuzzing/
-│   ├── differential/
-│   └── adversarial/
+├── applications/           # desktop/, mobile/, cli/
+├── sdk/                    # dotnet/, python/, kotlin/, swift/, cpp/
+├── specifications/         # Normative specs and requirements
+├── research/               # Original research — NOT for production
+├── docs/                   # Roadmap, policies, ADRs
+├── tests/                  # vectors/, interoperability/, fuzzing/,
+│                           # differential/, adversarial/
 ├── benchmarks/
 ├── audits/
-├── docs/
 ├── examples/
 └── .github/
 ```
 
-## Current Status: Phase 1 Complete
+Only `crates/` contains code intended to become production cryptography.
+Directories under `research/` are experiments and prototypes; nothing there is
+supported, audited, or safe to deploy.
 
-**Phase 1 — Foundation & Workspace Scaffolding** ✅
+## Documentation index
 
-- Rust toolchain installed (1.100.1)
-- Full repository directory tree created
-- Git repository initialized
-- Cargo workspace with all 10 crates
-- `aegis-core` implemented with real (non-placeholder) code:
-  - Versioned `AlgorithmId` and `FormatVersion` (no downgrades, no silent breaks)
-  - Typed error hierarchy `AegisError` / `Result<T>`
-  - `SecretBytes` — zeroizing, non-`Clone` secret buffer (via `zeroize` + `getrandom`)
-  - Constant-time equality for secrets
-  - Algorithm metadata & parameter-set registry
-- Unit tests written and passing
-- CI workflow configured
+| Document | Purpose |
+|---|---|
+| [`SECURITY.md`](SECURITY.md) | Vulnerability reporting and disclosure |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development and review process |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community standards |
+| [`specifications/THREAT_MODEL.md`](specifications/THREAT_MODEL.md) | Assets, attackers, boundaries, assumptions |
+| [`specifications/SECURITY_OBJECTIVES.md`](specifications/SECURITY_OBJECTIVES.md) | Concrete security goals and non-goals |
+| [`specifications/PRODUCTION_VS_EXPERIMENTAL.md`](specifications/PRODUCTION_VS_EXPERIMENTAL.md) | Separation rules and promotion gates |
+| [`specifications/CRYPTOGRAPHIC_ARCHITECTURE.md`](specifications/CRYPTOGRAPHIC_ARCHITECTURE.md) | Layered design and primitive choices |
+| [`specifications/FILE_FORMAT_REQUIREMENTS.md`](specifications/FILE_FORMAT_REQUIREMENTS.md) | Requirements for container format v1 |
+| [`research/RESEARCH_CHARTER.md`](research/RESEARCH_CHARTER.md) | Rules for original research |
+| [`research/RESEARCH_QUESTIONS.md`](research/RESEARCH_QUESTIONS.md) | Open research questions |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
+| [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |
+| [`docs/SECURE_DEVELOPMENT_POLICY.md`](docs/SECURE_DEVELOPMENT_POLICY.md) | Secure SDLC and release rules |
+| [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records |
+| [`docs/LICENSE_DECISION.md`](docs/LICENSE_DECISION.md) | License decision and terms |
 
-**Next phases (pending approval):**
-- Phase 2: `aegis-primitives` — wire in reviewed libraries (aes-gcm, chacha20poly1305, hkdf, argon2, pqcrypto-* )
-- Phase 3: `aegis-kdf` / `aegis-kem` — key derivation & encapsulation
-- Phase 4: `aegis-format` / `aegis-file` — versioned containers & file encryption
-- Phase 5: `aegis-stream` / `aegis-message` — streaming & messaging
-- Phase 6: `aegis-keymanager` / `aegis-ffi` — OS key storage & C ABI
-- Phase 7+: Applications, SDKs, documentation, audits
+## Development
 
-## Building
+Requirements: Rust 1.75 or newer (`rustup` recommended), Python 3.9+ for the
+documentation checks.
 
 ```bash
-# Requires Rust 1.75+
-cargo build --workspace
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+cargo build --workspace
+python3 scripts/ci/check_docs.py
 ```
+
+CI runs the same commands plus dependency auditing and license checks. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 
-Dual-licensed under **MIT OR Apache-2.0** at your option.
+AegisCrypt is dual-licensed under **MIT OR Apache-2.0**, at your option. The
+decision, rationale, and open questions are recorded in
+[`docs/LICENSE_DECISION.md`](docs/LICENSE_DECISION.md) and
+[`ADR-0002`](docs/adr/ADR-0002-dual-license.md). Full texts are in
+[`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).
 
-See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Unless you explicitly state otherwise, any contribution you intentionally submit
+for inclusion in the project is dual-licensed as above, without additional terms.
 
 ---
 
-*AegisCrypt — universal cryptography, built on solid foundations.*
+*AegisCrypt — universal cryptography, built on reviewed foundations.*

@@ -1,0 +1,40 @@
+# AegisCrypt License
+
+AegisCrypt is dual-licensed under either of the following, at your option:
+
+- **MIT License** — see [`LICENSE-MIT`](LICENSE-MIT)
+- **Apache License, Version 2.0** — see [`LICENSE-APACHE`](LICENSE-APACHE)
+
+The `MIT OR Apache-2.0` expression is used consistently in `Cargo.toml` and crate
+manifests.
+
+The decision and its rationale are recorded in
+[`docs/LICENSE_DECISION.md`](docs/LICENSE_DECISION.md) and
+[`docs/adr/ADR-0002-dual-license.md`](docs/adr/ADR-0002-dual-license.md).
+
+## Terms summary (non-binding)
+
+- You may use, modify, and distribute the software under either license.
+- Both licenses require preservation of copyright and license notices.
+- Apache-2.0 additionally includes an express patent grant and patent
+  termination clause.
+- The software is provided **without warranty of any kind**; see the license
+  texts for the binding terms.
+
+This summary is not legal advice and has no legal effect. The license texts
+control.
+
+## Contributions
+
+Unless you explicitly state otherwise, any contribution you intentionally submit
+for inclusion in the project is dual-licensed as above, without additional terms.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Scope note
+
+The licenses above cover the source code, documentation, and specifications in
+this repository. Third-party dependencies remain under their own licenses; see
+[`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md). Research notes under
+`research/` may carry additional provenance notes where they summarize third-party
+work, but the repository license applies to original material unless stated
+otherwise.

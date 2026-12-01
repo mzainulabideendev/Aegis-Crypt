@@ -1,0 +1,180 @@
+"""AegisCrypt Phase 0 repository checks.
+
+These checks are intentionally dependency-free (Python standard library only) so
+they run identically on developer machines and in CI.
+
+Checks:
+  1. Required Phase 0 documents exist.
+  2. Relative Markdown links resolve to files that exist.
+  3. No absolute security claims ("unbreakable", "military-grade", ...) appear
+     outside a negated context.
+  4. Every ADR file is listed in the ADR index.
+  5. No production crate depends on the research tree.
+
+Exit code is non-zero if any check fails.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+REQUIRED_FILES = [
+    "README.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "docs/LICENSE_DECISION.md",
+    "specifications/THREAT_MODEL.md",
+    "specifications/SECURITY_OBJECTIVES.md",
+    "specifications/PRODUCTION_VS_EXPERIMENTAL.md",
+    "specifications/CRYPTOGRAPHIC_ARCHITECTURE.md",
+    "specifications/FILE_FORMAT_REQUIREMENTS.md",
+    "research/RESEARCH_CHARTER.md",
+    "research/RESEARCH_QUESTIONS.md",
+    "docs/ROADMAP.md",
+    "docs/DEPENDENCY_POLICY.md",
+    "docs/SECURE_DEVELOPMENT_POLICY.md",
+    "docs/adr/README.md",
+    "deny.toml",
+]
+
+# Phrases that must never appear as an unqualified claim.
+BANNED_PHRASES = [
+    "unbreakable",
+    "unhackable",
+    "military-grade",
+    "100% secure",
+    "guaranteed secure",
+    "impossible to crack",
+]
+
+# Words that turn a banned phrase into a statement *about* the phrase rather than
+# a claim of it. Lines containing any of these are allowed.
+NEGATIONS = [
+    "not",
+    "no ",
+    "never",
+    "cannot",
+    "can't",
+    "nor",
+    "without",
+    "avoid",
+    "prohibit",
+    "forbid",
+    "forbidden",
+    "refuse",
+    "no-such",
+]
+
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+
+
+def strip_code_fences(text: str) -> str:
+    return FENCE_RE.sub("", text)
+
+
+def is_negated(line: str) -> bool:
+    lowered = line.lower()
+    return any(token in lowered for token in NEGATIONS)
+
+
+def check_required(errors: list[str]) -> None:
+    for rel in REQUIRED_FILES:
+        if not (ROOT / rel).is_file():
+            errors.append(f"missing required file: {rel}")
+
+
+def check_links(errors: list[str]) -> None:
+    for md in ROOT.rglob("*.md"):
+        if any(part in {".git", "target"} for part in md.parts):
+            continue
+        if "github push code" in md.parts:
+            continue
+        text = strip_code_fences(md.read_text(encoding="utf-8", errors="replace"))
+        for raw in LINK_RE.findall(text):
+            target = raw.strip().strip("<>")
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = target.split("#", 1)[0].split("?", 1)[0]
+            if not target:
+                continue
+            resolved = (md.parent / target).resolve()
+            if not resolved.exists():
+                rel = md.relative_to(ROOT).as_posix()
+                errors.append(f"broken link in {rel}: {raw}")
+
+
+def check_claims(errors: list[str]) -> None:
+    for md in ROOT.rglob("*.md"):
+        if any(part in {".git", "target"} for part in md.parts):
+            continue
+        if "github push code" in md.parts:
+            continue
+        rel = md.relative_to(ROOT).as_posix()
+        for lineno, line in enumerate(
+            md.read_text(encoding="utf-8", errors="replace").splitlines(), start=1
+        ):
+            lowered = line.lower()
+            for phrase in BANNED_PHRASES:
+                if phrase in lowered and not is_negated(line):
+                    errors.append(
+                        f"absolute security claim in {rel}:{lineno}: {phrase!r}"
+                    )
+
+
+def check_adr_index(errors: list[str]) -> None:
+    index = ROOT / "docs" / "adr" / "README.md"
+    if not index.is_file():
+        return
+    index_text = index.read_text(encoding="utf-8", errors="replace")
+    for adr in sorted((ROOT / "docs" / "adr").glob("ADR-*.md")):
+        if adr.name not in index_text:
+            errors.append(f"ADR not listed in docs/adr/README.md: {adr.name}")
+
+
+def check_research_isolation(errors: list[str]) -> None:
+    for manifest in (ROOT / "crates").rglob("Cargo.toml"):
+        text = manifest.read_text(encoding="utf-8", errors="replace")
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            if "research" in stripped and "path" in stripped:
+                rel = manifest.relative_to(ROOT).as_posix()
+                errors.append(f"production crate depends on research: {rel}: {stripped}")
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    check_required(errors)
+    check_links(errors)
+    check_claims(errors)
+    check_adr_index(errors)
+    check_research_isolation(errors)
+
+    if errors:
+        print("Repository checks FAILED:")
+        for err in errors:
+            print(f"  - {err}")
+        return 1
+
+    print("Repository checks passed:")
+    print(f"  - {len(REQUIRED_FILES)} required files present")
+    print("  - all relative Markdown links resolve")
+    print("  - no unqualified absolute security claims")
+    print("  - all ADRs indexed")
+    print("  - no production crate depends on research/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

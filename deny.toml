@@ -1,0 +1,39 @@
+# cargo-deny configuration
+# Machine-readable form of docs/DEPENDENCY_POLICY.md.
+# Run with: cargo deny check
+
+[graph]
+all-features = true
+
+[advisories]
+# Fail on known vulnerabilities in the dependency graph.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+ignore = []
+
+[licenses]
+# Permissive licenses pre-approved by docs/DEPENDENCY_POLICY.md.
+# Anything else requires explicit review.
+confidence-threshold = 0.93
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
