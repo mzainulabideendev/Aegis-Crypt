@@ -8,3 +8,8 @@ repository.workspace = true
 description = "AegisCrypt key-encapsulation scaffold (placeholder; no cryptography yet)."
 
 [dependencies]
+aegis-core.workspace = true
+zeroize.workspace = true
+ml-kem.workspace = true
+x25519-dalek = { workspace = true, features = ["static_secrets"] }
+rand_core = { version = "=0.6.4", default-features = false, features = ["getrandom"] }
