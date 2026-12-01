@@ -3,9 +3,9 @@
 **A universal, cross-platform, open-source-first encryption ecosystem** for
 individuals, developers, businesses, and organizations.
 
-> **Status: Phase 0 — Project Foundation.** AegisCrypt is **not production-ready**,
-> has **not been independently audited**, and does **not** implement any original
-> encryption algorithm. Do not protect real data with it yet.
+> **Status: Phase 1 — Cryptographic Literature Review (complete).** AegisCrypt is
+> **not production-ready**, has **not been independently audited**, and does **not**
+> implement any original encryption algorithm. Do not protect real data with it yet.
 
 ---
 
@@ -163,6 +163,10 @@ supported, audited, or safe to deploy.
 | [`specifications/FILE_FORMAT_REQUIREMENTS.md`](specifications/FILE_FORMAT_REQUIREMENTS.md) | Requirements for container format v1 |
 | [`research/RESEARCH_CHARTER.md`](research/RESEARCH_CHARTER.md) | Rules for original research |
 | [`research/RESEARCH_QUESTIONS.md`](research/RESEARCH_QUESTIONS.md) | Open research questions |
+| [`research/literature_review/REPORT.md`](research/literature_review/REPORT.md) | Phase 1 cryptographic literature review |
+| [`research/literature_review/BIBLIOGRAPHY.md`](research/literature_review/BIBLIOGRAPHY.md) | Dated references with evidence grades |
+| [`research/literature_review/COMPARISON_MATRIX.md`](research/literature_review/COMPARISON_MATRIX.md) | Comparison of candidate directions |
+| [`research/literature_review/RECOMMENDATIONS.md`](research/literature_review/RECOMMENDATIONS.md) | Prioritized recommendations |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
 | [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |
 | [`docs/SECURE_DEVELOPMENT_POLICY.md`](docs/SECURE_DEVELOPMENT_POLICY.md) | Secure SDLC and release rules |

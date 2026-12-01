@@ -1,6 +1,7 @@
 # Roadmap
 
-- **Status:** Phase 0 complete; Phase 1 awaiting approval
+- **Status:** Phase 0 complete; Phase 1 complete (literature review);
+  Phase 2 awaiting approval
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -14,8 +15,8 @@ yet.
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Project foundation and research charter | **Complete** (documents only) |
-| 1 | Workspace validation and `aegis-core` hardening | **Awaiting approval** |
-| 2 | Production primitives (`aegis-primitives`) | Not started |
+| 1 | Cryptographic literature review | **Complete** (research only) |
+| 2 | Workspace validation, `aegis-core` hardening, and production primitives | **Awaiting approval** |
 | 3 | Key derivation and encapsulation | Not started |
 | 4 | Container format and file encryption | Not started |
 | 5 | Streaming and messaging | Not started |
@@ -29,8 +30,8 @@ yet.
 
 A Cargo workspace, ten placeholder crates, an initial `aegis-core`, tests, and a CI
 workflow already existed before the formal Phase 0 gate. That content is preserved.
-It is treated as **unapproved pre-Phase-1 work**: Phase 1 formally validates and
-hardens it. Its existence is not evidence that Phase 1 is complete.
+It is treated as **unapproved pre-Phase-2 work**: Phase 2 formally validates and
+hardens it. Its existence is not evidence that Phase 2 is complete.
 
 ## Phase 0 — Project foundation and research charter (complete)
 
@@ -59,42 +60,54 @@ production-readiness claim.
 **Explicit non-goals:** implementing primitives, finalizing the byte format, or
 building applications.
 
-## Phase 1 — Workspace validation and `aegis-core` hardening (awaiting approval)
+## Phase 1 — Cryptographic literature review (complete)
 
-**Goal:** make the existing scaffold trustworthy as a foundation, without adding
-cryptographic primitives.
+**Goal:** establish what the literature and standards actually say before committing
+to primitives, parameters, or a format.
 
-Planned work:
+Deliverables (research only, in `research/literature_review/`):
+
+- `REPORT.md` — review across symmetric encryption, AEAD, AES/ChaCha20, hashes and
+  KDFs, password-based encryption, public-key/KEM, lattice, code-based, hash-based,
+  nonlinear, hybrid PQ, formal verification, side channels, quantum threat models,
+  and protocol design
+- `BIBLIOGRAPHY.md` — dated, annotated references with evidence grades and an
+  access-honesty column
+- `COMPARISON_MATRIX.md` — comparison of candidate directions
+- `OPEN_QUESTIONS.md` — what the literature does not settle
+- `RECOMMENDATIONS.md` — prioritized, phase-mapped recommendations
+
+**Exit criteria (met):** the review covers every requested topic; references are dated
+and graded; inaccessible or unverified sources are marked as such; no original cipher
+is designed or implemented; no production-readiness claim is made.
+
+**Explicit non-goals:** implementing primitives, selecting final parameters, or
+freezing the format.
+
+## Phase 2 — Workspace validation, `aegis-core` hardening, and production primitives (awaiting approval)
+
+**Goal:** make the existing scaffold trustworthy and wrap reviewed implementations
+behind narrow, misuse-resistant APIs — without implementing cryptography.
+
+Planned work, in order:
 
 1. Re-run and fix the full toolchain gate: `fmt`, `clippy -D warnings`, tests,
    docs, MSRV 1.75.
 2. Review every existing `aegis-core` type and test against the Phase 0 documents.
 3. Add lints forbidding `unwrap`/`expect`/`panic` in library crates where feasible.
 4. Add property tests for `SecretBytes`, `FormatVersion`, and `AlgorithmId`.
-5. Add a CI check that production crates do not depend on `research/`.
-6. Confirm CI actions are pinned and least-privilege; fix the audit invocation.
-7. Ensure the crate manifests, descriptions, and README match reality.
-8. Resolve the encoding artifacts in existing source comments (replacement
-   characters) without changing behavior.
+5. Confirm the CI research-isolation check, action pinning, least privilege, and the
+   audit invocation.
+6. Ensure crate manifests, descriptions, and README match reality; resolve encoding
+   artifacts in existing comments without changing behavior.
+7. Add AEAD wrappers: XChaCha20-Poly1305, AES-256-GCM, behind one interface.
+8. Add hash wrappers: SHA-256/512, SHA-3; HMAC and the HKDF prerequisite API.
+9. Add known-answer tests, negative tests, fuzz targets for decoders and tag
+   handling, and precise parameter/limit documentation.
 
 **Exit criteria:** all CI jobs green on supported toolchains; no placeholder crate
-claims functionality it lacks; the documentation checks enforce Phase 0 rules.
-
-## Phase 2 — Production primitives (`aegis-primitives`)
-
-**Goal:** wrap reviewed implementations behind narrow, misuse-resistant APIs.
-
-Planned work:
-
-- AEAD wrappers: XChaCha20-Poly1305, AES-256-GCM
-- Hash wrappers: SHA-256/512, SHA-3
-- HMAC, HKDF prerequisite APIs
-- Known-answer tests and negative tests
-- Fuzz targets for decoders and tag handling
-- Precise parameter and limit documentation
-
-**Exit criteria:** every primitive has KATs, negative tests, documented limits,
-and two-reviewer approval; no custom primitive implementations.
+claims functionality it lacks; every primitive has KATs, negative tests, documented
+limits, and two-reviewer approval; no custom primitive implementations.
 
 ## Phase 3 — Key derivation and encapsulation (`aegis-kdf`, `aegis-kem`)
 
