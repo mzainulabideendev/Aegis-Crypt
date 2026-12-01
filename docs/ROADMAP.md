@@ -1,8 +1,9 @@
 # Roadmap
 
 - **Status:** Phase 2A complete (research); Phase 2B implementation complete (CI and
-  independent review pending); requested experimental-prototype track blocked (no
-  approved candidate)
+  independent review pending); requested Phase 4 cryptographic-core implementation
+  present (validation and independent review pending); requested experimental
+  prototype track blocked (no approved candidate)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -27,6 +28,15 @@ yet.
 | 8 | Applications | Not started |
 | 9 | Audit and release readiness | Not started |
 | 10 | 1.0 release | Not started |
+
+### Requested Phase 4 — Production Cryptographic Core
+
+The requested “Phase 4: Production Cryptographic Core” implementation is recorded
+in [`PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md).
+This requested milestone is separate from the numbered roadmap Phase 4 (container
+format and file encryption) below. The cryptographic wrappers and provider
+interfaces are implemented, but validation gates, external review, and production
+readiness are **not** complete. No container or file-encryption work was done.
 
 ### Note on pre-existing scaffolding
 
@@ -166,8 +176,11 @@ evaluation plan. This track is separate from the roadmap's numbered Phase 3 belo
 
 **Goal:** password stretching and hybrid post-quantum key establishment.
 
-This production phase is **not started**. It is distinct from the experimental
-prototype track above and is gated on the Phase 2B review plus its own approval.
+The KDF and KEM implementation work requested as part of the cryptographic-core
+milestone is present, but this roadmap phase is **not complete**: the Phase 2B
+review gate, external interoperability coverage, and written review of the custom
+hybrid composition remain outstanding. It is distinct from the experimental
+prototype track above.
 
 Planned work:
 

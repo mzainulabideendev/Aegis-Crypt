@@ -5,6 +5,9 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt key-management scaffold (placeholder; no key storage yet)."
+description = "AegisCrypt key lifecycle and secure-storage provider interfaces."
 
 [dependencies]
+aegis-core.workspace = true
+aegis-primitives.workspace = true
+zeroize.workspace = true

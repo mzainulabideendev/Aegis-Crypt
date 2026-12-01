@@ -1,134 +1,317 @@
-//! AegisCrypt Key Encapsulation Mechanism (KEM) module.
+//! Hybrid ML-KEM-768 and X25519 key establishment.
 //!
-//! This module provides hybrid KEM interfaces combining ML-KEM-768 with
-//! X25519 for secure key exchange, adhering to the AegisCrypt hybrid
-//! design philosophy.
+//! Standardized primitive operations are delegated to `aegis-primitives`.
+//! The HKDF combiner and transcript encoding are AegisCrypt-specific
+//! composition and require independent cryptographic review before production
+//! use; this crate does not claim that such review has occurred.
 
-use zeroize::Zeroizing;
-use x25519_dalek::{PublicKey, StaticSecret};
+use aegis_core::AlgorithmId;
+use aegis_primitives::{
+    hash::{hash, HashAlgorithm},
+    hkdf,
+    kem::{
+        ml_kem_768_decapsulate, ml_kem_768_encapsulate, x25519_generate, x25519_shared_secret,
+        ML_KEM_768_CIPHERTEXT_LEN, ML_KEM_768_PRIVATE_KEY_LEN, ML_KEM_768_PUBLIC_KEY_LEN,
+        X25519_KEY_LEN,
+    },
+    HkdfAlgorithm,
+};
 use rand_core::CryptoRngCore;
-use ml_kem::{kem::{EncapsulationKey, DecapsulationKey}, MlKem768Params, EncodedSizeUser};
-use ml_kem::kem::{Encapsulate, Decapsulate};
+use zeroize::Zeroizing;
+
+/// Maximum protocol context included in the hybrid KDF transcript.
+pub const MAX_KEM_CONTEXT_LEN: usize = 1024;
+const HYBRID_CIPHERTEXT_LEN: usize = ML_KEM_768_CIPHERTEXT_LEN + X25519_KEY_LEN;
 
 /// Error type for KEM operations.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum KemError {
     /// KEM encapsulation failed.
     EncapsulationFailed,
-    /// KEM decapsulation failed (invalid ciphertext).
+    /// KEM decapsulation failed or ciphertext length was invalid.
     DecapsulationFailed,
-    /// Invalid key material or key pair.
+    /// Invalid or non-contributory key material.
     InvalidKey,
+    /// Required transcript context was malformed or exceeded its limit.
+    InvalidContext,
 }
 
 impl core::fmt::Display for KemError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            KemError::EncapsulationFailed => write!(f, "KEM encapsulation failed"),
-            KemError::DecapsulationFailed => write!(f, "KEM decapsulation failed"),
-            KemError::InvalidKey => write!(f, "invalid key material"),
+            KemError::EncapsulationFailed => f.write_str("KEM encapsulation failed"),
+            KemError::DecapsulationFailed => f.write_str("KEM decapsulation failed"),
+            KemError::InvalidKey => f.write_str("invalid key material"),
+            KemError::InvalidContext => f.write_str("invalid KEM context"),
         }
     }
 }
 
 impl std::error::Error for KemError {}
 
-/// Hybrid KEM result: (shared_secret, ciphertext).
+/// Hybrid KEM result.
 pub struct KemResult {
-    pub shared_secret: Zeroizing<Vec<u8>>,
-    pub ciphertext: Vec<u8>,
+    shared_secret: Zeroizing<Vec<u8>>,
+    ciphertext: Vec<u8>,
 }
 
-/// Hybrid KEM implementation (ML-KEM-768 + X25519).
+impl KemResult {
+    /// Borrows the 32-byte hybrid secret.
+    #[must_use]
+    pub fn shared_secret(&self) -> &[u8] {
+        &self.shared_secret
+    }
+
+    /// Returns `ML-KEM-768 ciphertext || ephemeral X25519 public key`.
+    #[must_use]
+    pub fn ciphertext(&self) -> &[u8] {
+        &self.ciphertext
+    }
+}
+
+/// Hybrid key encapsulation using ML-KEM-768 and X25519.
 pub struct HybridKem;
 
+/// Provider contract for explicit KEM selection.
+///
+/// The generic RNG keeps the interface statically dispatched. A future
+/// algorithm must receive its own identifier and explicit call site; this
+/// interface does not negotiate or downgrade.
+pub trait KemProvider {
+    /// Stable identifier for the exact hybrid construction.
+    fn algorithm_id(&self) -> AlgorithmId;
+
+    /// Encapsulates a key using this provider.
+    fn encapsulate<R: CryptoRngCore>(
+        &self,
+        recipient_pk_mlkem: &[u8; ML_KEM_768_PUBLIC_KEY_LEN],
+        recipient_pk_x25519: &[u8; X25519_KEY_LEN],
+        context: &[u8],
+        rng: &mut R,
+    ) -> Result<KemResult, KemError>;
+
+    /// Decapsulates a key using this provider.
+    fn decapsulate(
+        &self,
+        sk_mlkem: &[u8; ML_KEM_768_PRIVATE_KEY_LEN],
+        sk_x25519: &[u8; X25519_KEY_LEN],
+        ciphertext: &[u8],
+        context: &[u8],
+    ) -> Result<Zeroizing<Vec<u8>>, KemError>;
+}
+
 impl HybridKem {
-    /// Encapsulates a shared secret using a hybrid KEM.
+    /// Encapsulates a shared secret and binds it to a caller-supplied protocol
+    /// context.
+    ///
+    /// # Errors
+    /// Returns an error for invalid context, non-contributory X25519 keys, or
+    /// backend encapsulation failure.
     pub fn encapsulate(
-        recipient_pk_mlkem: &[u8; 1184],
-        recipient_pk_x25519: &[u8; 32],
+        recipient_pk_mlkem: &[u8; ML_KEM_768_PUBLIC_KEY_LEN],
+        recipient_pk_x25519: &[u8; X25519_KEY_LEN],
+        context: &[u8],
         mut rng: impl CryptoRngCore,
     ) -> Result<KemResult, KemError> {
-        // 1. ML-KEM encapsulation
-        let pk = EncapsulationKey::<MlKem768Params>::from_bytes(recipient_pk_mlkem.into());
-        let (ct_mlkem, ss_mlkem) = pk.encapsulate(&mut rng).map_err(|_| KemError::EncapsulationFailed)?;
+        validate_context(context)?;
+        let (ct_mlkem, ss_mlkem) = ml_kem_768_encapsulate(recipient_pk_mlkem, &mut rng)
+            .map_err(|_| KemError::EncapsulationFailed)?;
+        let ephemeral = x25519_generate(&mut rng);
+        let ss_x25519 = x25519_shared_secret(ephemeral.private_key(), recipient_pk_x25519)
+            .map_err(|_| KemError::InvalidKey)?;
 
-        // 2. X25519 encapsulation
-        let mut bytes = [0u8; 32];
-        rng.fill_bytes(&mut bytes);
-        let ephemeral_secret = StaticSecret::from(bytes);
-        let ephemeral_public = PublicKey::from(&ephemeral_secret);
-        let recipient_pk_x25519 = PublicKey::from(*recipient_pk_x25519);
-        let ss_x25519 = ephemeral_secret.diffie_hellman(&recipient_pk_x25519);
+        let mut ciphertext = Vec::with_capacity(HYBRID_CIPHERTEXT_LEN);
+        ciphertext.extend_from_slice(&ct_mlkem);
+        ciphertext.extend_from_slice(ephemeral.public_key());
+        let shared_secret = combine(&ss_mlkem, &ss_x25519, &ciphertext, context)?;
 
-        // 3. Hybridize
-        let mut shared_secret = Zeroizing::new(Vec::new());
-        shared_secret.extend_from_slice(ss_mlkem.as_ref());
-        shared_secret.extend_from_slice(ss_x25519.as_bytes());
-
-        let mut ciphertext = Vec::new();
-        ciphertext.extend_from_slice(ct_mlkem.as_ref());
-        ciphertext.extend_from_slice(ephemeral_public.as_bytes());
-
-        Ok(KemResult { shared_secret, ciphertext })
+        Ok(KemResult {
+            shared_secret,
+            ciphertext,
+        })
     }
 
-    /// Decapsulates a shared secret using a hybrid KEM.
+    /// Decapsulates the fixed-layout hybrid ciphertext using the same context.
+    ///
+    /// ML-KEM uses implicit rejection for malformed-but-correct-length
+    /// ciphertexts; callers must authenticate subsequent protocol data before
+    /// accepting the derived key.
+    ///
+    /// # Errors
+    /// Returns a uniform decapsulation error for malformed ciphertext and
+    /// non-contributory X25519 public inputs.
     pub fn decapsulate(
-        sk_mlkem: &[u8; 2400],
-        sk_x25519: &[u8; 32],
+        sk_mlkem: &[u8; ML_KEM_768_PRIVATE_KEY_LEN],
+        sk_x25519: &[u8; X25519_KEY_LEN],
         ciphertext: &[u8],
+        context: &[u8],
     ) -> Result<Zeroizing<Vec<u8>>, KemError> {
-        if ciphertext.len() != 1088 + 32 {
+        validate_context(context)?;
+        if ciphertext.len() != HYBRID_CIPHERTEXT_LEN {
             return Err(KemError::DecapsulationFailed);
         }
+        let (ct_mlkem, ct_x25519) = ciphertext.split_at(ML_KEM_768_CIPHERTEXT_LEN);
+        let ct_mlkem: &[u8; ML_KEM_768_CIPHERTEXT_LEN] = ct_mlkem
+            .try_into()
+            .map_err(|_| KemError::DecapsulationFailed)?;
+        let ct_x25519: &[u8; X25519_KEY_LEN] = ct_x25519
+            .try_into()
+            .map_err(|_| KemError::DecapsulationFailed)?;
 
-        let (ct_mlkem_bytes, ct_x25519_bytes) = ciphertext.split_at(1088);
-
-        // 1. ML-KEM decapsulation
-        let dk = DecapsulationKey::<MlKem768Params>::from_bytes(sk_mlkem.into());
-        let ct_mlkem_arr: &[u8; 1088] = ct_mlkem_bytes.try_into().map_err(|_| KemError::DecapsulationFailed)?;
-        let ct_mlkem = ct_mlkem_arr.into();
-        let ss_mlkem = dk.decapsulate(&ct_mlkem).map_err(|_| KemError::DecapsulationFailed)?;
-
-        // 2. X25519 decapsulation
-        let sk_x25519 = StaticSecret::from(*sk_x25519);
-        let ephemeral_pk_x25519_bytes: [u8; 32] = ct_x25519_bytes.try_into().map_err(|_| KemError::DecapsulationFailed)?;
-        let ephemeral_pk_x25519 = PublicKey::from(ephemeral_pk_x25519_bytes);
-        let ss_x25519 = sk_x25519.diffie_hellman(&ephemeral_pk_x25519);
-
-        // 3. Combine shared secrets
-        let mut shared_secret = Zeroizing::new(Vec::new());
-        shared_secret.extend_from_slice(ss_mlkem.as_ref());
-        shared_secret.extend_from_slice(ss_x25519.as_bytes());
-
-        Ok(shared_secret)
+        let ss_mlkem = ml_kem_768_decapsulate(sk_mlkem, ct_mlkem)
+            .map_err(|_| KemError::DecapsulationFailed)?;
+        let ss_x25519 = x25519_shared_secret(sk_x25519, ct_x25519)
+            .map_err(|_| KemError::DecapsulationFailed)?;
+        combine(&ss_mlkem, &ss_x25519, ciphertext, context)
     }
+}
+
+impl KemProvider for HybridKem {
+    fn algorithm_id(&self) -> AlgorithmId {
+        AlgorithmId::X25519MlKem768Hybrid
+    }
+
+    fn encapsulate<R: CryptoRngCore>(
+        &self,
+        recipient_pk_mlkem: &[u8; ML_KEM_768_PUBLIC_KEY_LEN],
+        recipient_pk_x25519: &[u8; X25519_KEY_LEN],
+        context: &[u8],
+        rng: &mut R,
+    ) -> Result<KemResult, KemError> {
+        HybridKem::encapsulate(recipient_pk_mlkem, recipient_pk_x25519, context, rng)
+    }
+
+    fn decapsulate(
+        &self,
+        sk_mlkem: &[u8; ML_KEM_768_PRIVATE_KEY_LEN],
+        sk_x25519: &[u8; X25519_KEY_LEN],
+        ciphertext: &[u8],
+        context: &[u8],
+    ) -> Result<Zeroizing<Vec<u8>>, KemError> {
+        HybridKem::decapsulate(sk_mlkem, sk_x25519, ciphertext, context)
+    }
+}
+
+fn validate_context(context: &[u8]) -> Result<(), KemError> {
+    if context.is_empty() || context.len() > MAX_KEM_CONTEXT_LEN {
+        return Err(KemError::InvalidContext);
+    }
+    Ok(())
+}
+
+fn combine(
+    mlkem_secret: &[u8; 32],
+    x25519_secret: &[u8; X25519_KEY_LEN],
+    ciphertext: &[u8],
+    context: &[u8],
+) -> Result<Zeroizing<Vec<u8>>, KemError> {
+    let mut ikm = Zeroizing::new([0u8; 64]);
+    ikm[..32].copy_from_slice(mlkem_secret);
+    ikm[32..].copy_from_slice(x25519_secret);
+
+    let transcript_hash = hash(HashAlgorithm::Sha256, ciphertext);
+    let context_len = u32::try_from(context.len()).map_err(|_| KemError::InvalidContext)?;
+    let algorithm = AlgorithmId::X25519MlKem768Hybrid.as_str().as_bytes();
+    let mut info = Vec::with_capacity(13 + algorithm.len() + 4 + context.len());
+    info.extend_from_slice(b"aegis/v1/kem/");
+    info.extend_from_slice(algorithm);
+    info.extend_from_slice(&context_len.to_be_bytes());
+    info.extend_from_slice(context);
+    hkdf(HkdfAlgorithm::Sha256, &transcript_hash, &ikm[..], &info, 32)
+        .map_err(|_| KemError::EncapsulationFailed)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aegis_primitives::kem::{ml_kem_768_generate, x25519_generate};
     use rand_core::OsRng;
-    use ml_kem::KemCore;
 
     #[test]
-    fn test_hybrid_kem_roundtrip() {
+    fn hybrid_kem_roundtrip_and_context_binding() {
         let mut rng = OsRng;
-        let (dk_mlkem, ek_mlkem) = ml_kem::MlKem768::generate(&mut rng);
+        let mlkem = ml_kem_768_generate(&mut rng).unwrap();
+        let x25519 = x25519_generate(&mut rng);
 
-        let mut sk_x25519_bytes = [0u8; 32];
-        rng.fill_bytes(&mut sk_x25519_bytes);
-        let sk_x25519 = StaticSecret::from(sk_x25519_bytes);
-        let pk_x25519 = PublicKey::from(&sk_x25519);
+        let enc = HybridKem::encapsulate(
+            mlkem.public_key(),
+            x25519.public_key(),
+            b"test-kem-context",
+            &mut rng,
+        )
+        .unwrap();
+        let dec = HybridKem::decapsulate(
+            mlkem.private_key(),
+            x25519.private_key(),
+            enc.ciphertext(),
+            b"test-kem-context",
+        )
+        .unwrap();
+        assert_eq!(enc.shared_secret(), &dec[..]);
 
-        let ek_mlkem_bytes: [u8; 1184] = ek_mlkem.as_bytes().as_slice().try_into().unwrap();
-        let dk_mlkem_bytes: [u8; 2400] = dk_mlkem.as_bytes().as_slice().try_into().unwrap();
-        let pk_x25519_bytes: [u8; 32] = *pk_x25519.as_bytes();
+        let wrong_context = HybridKem::decapsulate(
+            mlkem.private_key(),
+            x25519.private_key(),
+            enc.ciphertext(),
+            b"other-context",
+        )
+        .unwrap();
+        assert_ne!(&dec[..], &wrong_context[..]);
 
-        let enc_res = HybridKem::encapsulate(&ek_mlkem_bytes, &pk_x25519_bytes, &mut rng).unwrap();
-        let dec_ss = HybridKem::decapsulate(&dk_mlkem_bytes, &sk_x25519_bytes, &enc_res.ciphertext).unwrap();
+        let mut corrupted = enc.ciphertext().to_vec();
+        corrupted[0] ^= 1;
+        let rejected_implicitly = HybridKem::decapsulate(
+            mlkem.private_key(),
+            x25519.private_key(),
+            &corrupted,
+            b"test-kem-context",
+        )
+        .unwrap();
+        assert_ne!(&dec[..], &rejected_implicitly[..]);
+        assert_eq!(HybridKem.algorithm_id(), AlgorithmId::X25519MlKem768Hybrid);
+    }
 
-        assert_eq!(enc_res.shared_secret, dec_ss);
+    #[test]
+    fn rejects_malformed_hybrid_ciphertext_lengths() {
+        let private_mlkem = [0u8; ML_KEM_768_PRIVATE_KEY_LEN];
+        let private_x25519 = [0u8; X25519_KEY_LEN];
+        assert_eq!(
+            HybridKem::decapsulate(
+                &private_mlkem,
+                &private_x25519,
+                &[0; HYBRID_CIPHERTEXT_LEN - 1],
+                b"context"
+            ),
+            Err(KemError::DecapsulationFailed)
+        );
+        assert_eq!(
+            HybridKem::decapsulate(
+                &private_mlkem,
+                &private_x25519,
+                &[0; HYBRID_CIPHERTEXT_LEN + 1],
+                b"context"
+            ),
+            Err(KemError::DecapsulationFailed)
+        );
+    }
+
+    #[test]
+    fn rejects_bad_context_and_non_contributory_x25519_key() {
+        let mut rng = OsRng;
+        let mlkem = ml_kem_768_generate(&mut rng).unwrap();
+        assert!(matches!(
+            HybridKem::encapsulate(
+                mlkem.public_key(),
+                &[0; X25519_KEY_LEN],
+                b"context",
+                &mut rng
+            ),
+            Err(KemError::InvalidKey)
+        ));
+        assert!(matches!(
+            HybridKem::encapsulate(mlkem.public_key(), &[1; X25519_KEY_LEN], b"", &mut rng),
+            Err(KemError::InvalidContext)
+        ));
     }
 }

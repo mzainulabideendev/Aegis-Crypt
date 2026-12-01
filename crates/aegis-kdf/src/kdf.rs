@@ -37,6 +37,10 @@ pub enum KdfError {
     InvalidOutputLength { requested: usize, maximum: usize },
     /// The HKDF algorithm is not supported.
     UnsupportedAlgorithm,
+    /// One output batch requested the same key purpose more than once.
+    DuplicatePurpose,
+    /// The caller-supplied domain context is too long.
+    InvalidContextLength { provided: usize, maximum: usize },
     /// Underlying HKDF error (extract/expand failed).
     HkdfError,
     /// Format version not supported.
@@ -47,9 +51,16 @@ impl fmt::Display for KdfError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             KdfError::InvalidOutputLength { requested, maximum } => {
-                write!(f, "invalid output length: requested {requested}, maximum {maximum}")
+                write!(
+                    f,
+                    "invalid output length: requested {requested}, maximum {maximum}"
+                )
             }
             KdfError::UnsupportedAlgorithm => write!(f, "unsupported HKDF algorithm"),
+            KdfError::DuplicatePurpose => write!(f, "duplicate KDF purpose"),
+            KdfError::InvalidContextLength { provided, maximum } => {
+                write!(f, "invalid context length: {provided}, maximum {maximum}")
+            }
             KdfError::HkdfError => write!(f, "HKDF operation failed"),
             KdfError::UnsupportedVersion(v) => write!(f, "unsupported format version: {v}"),
         }
@@ -127,19 +138,20 @@ impl KdfPurpose {
     ///
     /// The label format is: `"aegis/v{major}.{minor}/{purpose}"`
     #[must_use]
-    pub fn label(self, version: FormatVersion) -> &'static str {
-        // Use a static lookup table for labels. The labels must be stable
-        // and never change once deployed.
+    pub fn label(self, version: FormatVersion) -> Option<&'static str> {
         match (version.major(), version.minor(), self) {
-            (1, 0, KdfPurpose::Enc) => "aegis/v1/enc",
-            (1, 0, KdfPurpose::Mac) => "aegis/v1/mac",
-            (1, 0, KdfPurpose::Nonce) => "aegis/v1/nonce",
-            (1, 0, KdfPurpose::Wrap) => "aegis/v1/wrap",
-            (1, 0, KdfPurpose::Auth) => "aegis/v1/auth",
-            _ => "aegis/v1/unknown", // Unknown version/purpose combination
+            (1, 0, KdfPurpose::Enc) => Some("aegis/v1/enc"),
+            (1, 0, KdfPurpose::Mac) => Some("aegis/v1/mac"),
+            (1, 0, KdfPurpose::Nonce) => Some("aegis/v1/nonce"),
+            (1, 0, KdfPurpose::Wrap) => Some("aegis/v1/wrap"),
+            (1, 0, KdfPurpose::Auth) => Some("aegis/v1/auth"),
+            _ => None,
         }
     }
 }
+
+/// Maximum caller-supplied context bound into a derived key.
+pub const MAX_KDF_CONTEXT_LEN: usize = 1024;
 
 /// High-level KDF interface for AegisCrypt.
 ///
@@ -163,13 +175,29 @@ pub struct Kdf {
     version: FormatVersion,
 }
 
+/// Provider interface for an explicitly selected HKDF profile.
+pub trait KdfProvider {
+    /// Stable identifier for the selected HKDF hash.
+    fn algorithm_id(&self) -> AlgorithmId;
+
+    /// Derives key bytes for a purpose and explicit operation context.
+    fn derive_key(
+        &self,
+        purpose: KdfPurpose,
+        context: &[u8],
+        salt: &[u8],
+        ikm: &[u8],
+        length: usize,
+    ) -> Result<Zeroizing<Vec<u8>>, KdfError>;
+}
+
 impl Kdf {
     /// Creates a new KDF instance for the given algorithm and format version.
     ///
     /// # Errors
     /// Returns `KdfError::UnsupportedVersion` if the format version is not supported.
     pub fn new(algorithm: HkdfAlg, version: FormatVersion) -> Result<Self, KdfError> {
-        if version.major() != 1 {
+        if version != FormatVersion::CURRENT {
             return Err(KdfError::UnsupportedVersion(version.major()));
         }
         Ok(Self { algorithm, version })
@@ -196,28 +224,47 @@ impl Kdf {
         ikm: &[u8],
         length: usize,
     ) -> Result<Zeroizing<Vec<u8>>, KdfError> {
+        self.derive_with_context(purpose, b"", salt, ikm, length)
+    }
+
+    /// Derives a key while binding application-specific context in HKDF `info`.
+    ///
+    /// The encoded `info` includes the stable versioned purpose label and a
+    /// length-prefixed context, preventing ambiguous concatenation.
+    pub fn derive_with_context(
+        &self,
+        purpose: KdfPurpose,
+        context: &[u8],
+        salt: &[u8],
+        ikm: &[u8],
+        length: usize,
+    ) -> Result<Zeroizing<Vec<u8>>, KdfError> {
         if length == 0 || length > self.algorithm.max_output_len() {
             return Err(KdfError::InvalidOutputLength {
                 requested: length,
                 maximum: self.algorithm.max_output_len(),
             });
         }
-
-        let label = purpose.label(self.version);
-        if label == "aegis/v1/unknown" {
-            return Err(KdfError::UnsupportedVersion(self.version.major()));
+        if context.len() > MAX_KDF_CONTEXT_LEN {
+            return Err(KdfError::InvalidContextLength {
+                provided: context.len(),
+                maximum: MAX_KDF_CONTEXT_LEN,
+            });
         }
+        let Some(info) = encode_info(purpose, self.version, context)? else {
+            return Err(KdfError::UnsupportedVersion(self.version.major()));
+        };
 
         let mut okm = Zeroizing::new(vec![0u8; length]);
         match self.algorithm {
             HkdfAlg::Sha256 => {
                 let hk = Hkdf::<Sha256>::new(Some(salt), ikm);
-                hk.expand(label.as_bytes(), &mut okm)
+                hk.expand(&info, &mut okm)
                     .map_err(|_| KdfError::HkdfError)?;
             }
             HkdfAlg::Sha512 => {
                 let hk = Hkdf::<Sha512>::new(Some(salt), ikm);
-                hk.expand(label.as_bytes(), &mut okm)
+                hk.expand(&info, &mut okm)
                     .map_err(|_| KdfError::HkdfError)?;
             }
         }
@@ -243,15 +290,40 @@ impl Kdf {
         ikm: &[u8],
         purposes_and_lengths: &[(KdfPurpose, usize)],
     ) -> Result<Vec<Zeroizing<Vec<u8>>>, KdfError> {
+        self.derive_multiple_with_context(b"", salt, ikm, purposes_and_lengths)
+    }
+
+    /// Derives distinct outputs while binding a shared application context.
+    pub fn derive_multiple_with_context(
+        &self,
+        context: &[u8],
+        salt: &[u8],
+        ikm: &[u8],
+        purposes_and_lengths: &[(KdfPurpose, usize)],
+    ) -> Result<Vec<Zeroizing<Vec<u8>>>, KdfError> {
+        if context.len() > MAX_KDF_CONTEXT_LEN {
+            return Err(KdfError::InvalidContextLength {
+                provided: context.len(),
+                maximum: MAX_KDF_CONTEXT_LEN,
+            });
+        }
         let mut results = Vec::with_capacity(purposes_and_lengths.len());
 
-        // Validate all lengths first
-        for &(_, len) in purposes_and_lengths {
+        for (index, &(purpose, len)) in purposes_and_lengths.iter().enumerate() {
             if len == 0 || len > self.algorithm.max_output_len() {
                 return Err(KdfError::InvalidOutputLength {
                     requested: len,
                     maximum: self.algorithm.max_output_len(),
                 });
+            }
+            if purposes_and_lengths[..index]
+                .iter()
+                .any(|(previous, _)| *previous == purpose)
+            {
+                return Err(KdfError::DuplicatePurpose);
+            }
+            if purpose.label(self.version).is_none() {
+                return Err(KdfError::UnsupportedVersion(self.version.major()));
             }
         }
 
@@ -260,12 +332,10 @@ impl Kdf {
             HkdfAlg::Sha256 => {
                 let hk = Hkdf::<Sha256>::new(Some(salt), ikm);
                 for &(purpose, len) in purposes_and_lengths {
-                    let label = purpose.label(self.version);
-                    if label == "aegis/v1/unknown" {
-                        return Err(KdfError::UnsupportedVersion(self.version.major()));
-                    }
+                    let info = encode_info(purpose, self.version, context)?
+                        .ok_or(KdfError::UnsupportedVersion(self.version.major()))?;
                     let mut okm = Zeroizing::new(vec![0u8; len]);
-                    hk.expand(label.as_bytes(), &mut okm)
+                    hk.expand(&info, &mut okm)
                         .map_err(|_| KdfError::HkdfError)?;
                     results.push(okm);
                 }
@@ -273,12 +343,10 @@ impl Kdf {
             HkdfAlg::Sha512 => {
                 let hk = Hkdf::<Sha512>::new(Some(salt), ikm);
                 for &(purpose, len) in purposes_and_lengths {
-                    let label = purpose.label(self.version);
-                    if label == "aegis/v1/unknown" {
-                        return Err(KdfError::UnsupportedVersion(self.version.major()));
-                    }
+                    let info = encode_info(purpose, self.version, context)?
+                        .ok_or(KdfError::UnsupportedVersion(self.version.major()))?;
                     let mut okm = Zeroizing::new(vec![0u8; len]);
-                    hk.expand(label.as_bytes(), &mut okm)
+                    hk.expand(&info, &mut okm)
                         .map_err(|_| KdfError::HkdfError)?;
                     results.push(okm);
                 }
@@ -298,6 +366,42 @@ impl Kdf {
     pub const fn version(&self) -> FormatVersion {
         self.version
     }
+}
+
+impl KdfProvider for Kdf {
+    fn algorithm_id(&self) -> AlgorithmId {
+        self.algorithm.algorithm_id()
+    }
+
+    fn derive_key(
+        &self,
+        purpose: KdfPurpose,
+        context: &[u8],
+        salt: &[u8],
+        ikm: &[u8],
+        length: usize,
+    ) -> Result<Zeroizing<Vec<u8>>, KdfError> {
+        self.derive_with_context(purpose, context, salt, ikm, length)
+    }
+}
+
+fn encode_info(
+    purpose: KdfPurpose,
+    version: FormatVersion,
+    context: &[u8],
+) -> Result<Option<Vec<u8>>, KdfError> {
+    let Some(label) = purpose.label(version) else {
+        return Ok(None);
+    };
+    let context_len = u32::try_from(context.len()).map_err(|_| KdfError::InvalidContextLength {
+        provided: context.len(),
+        maximum: MAX_KDF_CONTEXT_LEN,
+    })?;
+    let mut info = Vec::with_capacity(label.len() + 4 + context.len());
+    info.extend_from_slice(label.as_bytes());
+    info.extend_from_slice(&context_len.to_be_bytes());
+    info.extend_from_slice(context);
+    Ok(Some(info))
 }
 
 #[cfg(test)]
@@ -351,7 +455,9 @@ mod tests {
         let ikm = b"ikm";
 
         assert!(kdf.derive(KdfPurpose::Enc, salt, ikm, 0).is_err());
-        assert!(kdf.derive(KdfPurpose::Enc, salt, ikm, 255 * 32 + 1).is_err());
+        assert!(kdf
+            .derive(KdfPurpose::Enc, salt, ikm, 255 * 32 + 1)
+            .is_err());
     }
 
     #[test]
@@ -397,9 +503,43 @@ mod tests {
     fn labels_match_spec() {
         // Verify labels match the specification in CRYPTOGRAPHIC_ARCHITECTURE.md §4
         let v1 = FormatVersion::CURRENT;
-        assert_eq!(KdfPurpose::Enc.label(v1), "aegis/v1/enc");
-        assert_eq!(KdfPurpose::Mac.label(v1), "aegis/v1/mac");
-        assert_eq!(KdfPurpose::Nonce.label(v1), "aegis/v1/nonce");
+        assert_eq!(KdfPurpose::Enc.label(v1), Some("aegis/v1/enc"));
+        assert_eq!(KdfPurpose::Mac.label(v1), Some("aegis/v1/mac"));
+        assert_eq!(KdfPurpose::Nonce.label(v1), Some("aegis/v1/nonce"));
+    }
+
+    #[test]
+    fn caller_context_is_bound_and_duplicate_purposes_fail_closed() {
+        let kdf = Kdf::new(HkdfAlg::Sha256, FormatVersion::CURRENT).unwrap();
+        let first = kdf
+            .derive_with_context(KdfPurpose::Enc, b"object-a", b"salt", b"ikm", 32)
+            .unwrap();
+        let second = kdf
+            .derive_with_context(KdfPurpose::Enc, b"object-b", b"salt", b"ikm", 32)
+            .unwrap();
+        assert_ne!(&first[..], &second[..]);
+        assert!(matches!(
+            kdf.derive_multiple(
+                b"salt",
+                b"ikm",
+                &[(KdfPurpose::Enc, 32), (KdfPurpose::Enc, 32)]
+            ),
+            Err(KdfError::DuplicatePurpose)
+        ));
+        let metadata = vec![0; MAX_KDF_CONTEXT_LEN + 1];
+        assert!(matches!(
+            kdf.derive_with_context(KdfPurpose::Enc, &metadata, b"salt", b"ikm", 32),
+            Err(KdfError::InvalidContextLength { .. })
+        ));
+    }
+
+    #[test]
+    fn rejects_future_minor_version() {
+        let future = FormatVersion::try_new(1, 1).unwrap();
+        assert!(matches!(
+            Kdf::new(HkdfAlg::Sha256, future),
+            Err(KdfError::UnsupportedVersion(1))
+        ));
     }
 
     #[test]

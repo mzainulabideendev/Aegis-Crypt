@@ -11,6 +11,11 @@
 > This report records engineering evidence. It is not an audit, and it does not
 > make a production-readiness claim.
 
+This is a historical Phase 2B snapshot. The requested cryptographic-core work
+completed later is described in
+[`PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md);
+that work does not close the independent-review gate.
+
 ## 1. Work completed
 
 | # | Roadmap item | Result |

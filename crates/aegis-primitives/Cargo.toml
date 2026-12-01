@@ -8,6 +8,7 @@ repository.workspace = true
 description = "AegisCrypt primitive wrappers over reviewed RustCrypto implementations."
 
 [dependencies]
+aegis-core.workspace = true
 zeroize.workspace = true
 aes-gcm.workspace = true
 chacha20poly1305.workspace = true
@@ -17,6 +18,15 @@ sha3.workspace = true
 hmac.workspace = true
 hkdf.workspace = true
 digest.workspace = true
+getrandom.workspace = true
+ml-kem.workspace = true
+x25519-dalek = { workspace = true, features = ["static_secrets"] }
+rand_core.workspace = true
+ml-dsa = { workspace = true, optional = true }
+
+[features]
+default = []
+ml-dsa-provider = ["dep:ml-dsa"]
 
 [dev-dependencies]
 hex = "0.4"

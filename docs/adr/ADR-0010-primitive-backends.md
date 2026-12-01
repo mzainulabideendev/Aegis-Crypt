@@ -8,8 +8,9 @@
 
 ## Context
 
-Phase 2B adds the first production-facing primitive wrappers. ADR-0003 requires
-that production cryptography come from reviewed libraries and that AegisCrypt
+Phase 2B added the first primitive wrappers; the requested cryptographic-core
+milestone extends them to KEM and signature providers. ADR-0003 requires
+cryptographic primitives to come from established libraries and AegisCrypt to
 implement no primitive itself. The workspace also declares MSRV 1.75, while
 RustCrypto crates periodically raise their minimum supported Rust version.
 
@@ -21,19 +22,26 @@ Two risks follow:
 
 ## Decision
 
-1. Use RustCrypto implementations only:
+1. Use RustCrypto implementations for the standardized primitives:
    - `aes-gcm` for AES-256-GCM,
    - `chacha20poly1305` for XChaCha20-Poly1305,
    - `sha2` and `sha3` for hashes,
    - `hmac` for HMAC,
-   - `hkdf` for HKDF.
-2. Pin exact versions in `Cargo.toml` (`=x.y.z`) for these backends.
-3. Keep the wrappers thin: length validation, delegation, uniform typed errors,
+   - `hkdf` for HKDF,
+   - `argon2` for Argon2id,
+   - `ml-kem` for ML-KEM-768,
+   - `ml-dsa` for the optional ML-DSA-65 provider.
+2. Use `x25519-dalek` for RFC 7748 X25519. The hybrid HKDF composition is
+   AegisCrypt protocol logic, not a standardized KEM, and remains subject to
+   independent review.
+3. Pin exact versions in `Cargo.toml` (`=x.y.z`) for direct backends.
+4. Keep wrappers thin: length validation, delegation, uniform typed errors,
    and zeroizing outputs. No custom primitive logic.
-4. Treat a version bump as a reviewed change: update `Cargo.lock`, re-run KATs,
+5. Treat a version bump as a reviewed change: update `Cargo.lock`, re-run KATs,
    check the backend's MSRV, and record the change.
-5. Do not add a primitive to `aegis-primitives` unless the backend appears in
-   this ADR or a superseding ADR.
+6. Do not add a primitive to `aegis-primitives` unless the backend appears in
+   this ADR or a superseding ADR. The hybrid combiner and key-wrap framing are
+   compositions of approved primitives, not new primitive implementations.
 
 ## Pinned backends
 
@@ -47,10 +55,18 @@ Two risks follow:
 | HKDF | `hkdf` | 0.12.4 | MIT OR Apache-2.0 |
 | AEAD traits | `aead` | 0.5.2 | Apache-2.0 OR MIT |
 | Digest traits | `digest` | 0.10.7 | MIT OR Apache-2.0 |
+| Argon2id | `argon2` | 0.5.0 | Apache-2.0 OR MIT |
+| ML-KEM-768 | `ml-kem` | 0.2.3; `zeroize` enabled | Apache-2.0 OR MIT |
+| X25519 | `x25519-dalek` | 2.0.1 | BSD-3-Clause |
+| Optional ML-DSA-65 | `ml-dsa` | 0.1.2; requires Rust 1.87 | Apache-2.0 OR MIT |
 | Zeroization | `zeroize` | 1.8.2 (no derive feature) | Apache-2.0 OR MIT |
 
-All are on the `crates.io` registry and pass the license allowlist in
-`deny.toml`.
+All are on the `crates.io` registry; their licenses are subject to the
+repository's `deny.toml` allowlist, but `cargo deny` was not run for this
+milestone. Transitive lockfile pins `base64ct` 1.6.0, `zeroize_derive` 1.4.2,
+and `hybrid-array` 0.2.0-rc.9 retain the default-build Rust 1.75 MSRV; these
+pins must be re-evaluated with dependency updates. The optional ML-DSA provider
+is outside that MSRV.
 
 ## Consequences
 
@@ -69,6 +85,9 @@ All are on the `crates.io` registry and pass the license allowlist in
   them as outdated by design.
 - RustCrypto crates are widely used but have not been independently audited as
   a whole; this ADR is not an audit.
+- ML-KEM and ML-DSA Rust crates are pre-1.0 and receive additional scrutiny.
+  ML-DSA is optional; SLH-DSA has no selected provider. Neither status is a
+  statement that the algorithms are insecure or secure.
 
 ## Alternatives considered
 

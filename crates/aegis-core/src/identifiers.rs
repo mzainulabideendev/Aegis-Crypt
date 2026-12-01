@@ -97,6 +97,10 @@ pub enum AlgorithmId {
     Argon2id,
     /// NIST ML-KEM key-encapsulation mechanism (FIPS 203).
     MlKem768,
+    /// X25519 key agreement (RFC 7748).
+    X25519,
+    /// AegisCrypt v1 hybrid composition of X25519 and ML-KEM-768.
+    X25519MlKem768Hybrid,
     /// NIST ML-DSA digital signature (FIPS 204).
     MlDsa65,
     /// NIST SLH-DSA hash-based signature (FIPS 205).
@@ -114,6 +118,8 @@ impl AlgorithmId {
             AlgorithmId::HkdfSha512 => "HKDF-SHA-512",
             AlgorithmId::Argon2id => "ARGON2ID",
             AlgorithmId::MlKem768 => "ML-KEM-768",
+            AlgorithmId::X25519 => "X25519",
+            AlgorithmId::X25519MlKem768Hybrid => "X25519-ML-KEM-768-HYBRID",
             AlgorithmId::MlDsa65 => "ML-DSA-65",
             AlgorithmId::SlhDsaSha2_128s => "SLH-DSA-SHA2-128S",
         }
@@ -130,8 +136,32 @@ impl AlgorithmId {
             "HKDF-SHA-512" | "HKDFSHA512" => Some(HkdfSha512),
             "ARGON2ID" => Some(Argon2id),
             "ML-KEM-768" | "MLKEM768" => Some(MlKem768),
+            "X25519" => Some(X25519),
+            "X25519-ML-KEM-768-HYBRID" | "X25519MLKEM768HYBRID" => Some(X25519MlKem768Hybrid),
             "ML-DSA-65" | "MLDSA65" => Some(MlDsa65),
             "SLH-DSA-SHA2-128S" | "SLHDSASHA2128S" => Some(SlhDsaSha2_128s),
+            _ => None,
+        }
+    }
+
+    /// Resolves only the exact canonical wire identifier.
+    ///
+    /// Unlike [`AlgorithmId::from_str_ci`], this rejects case variants and
+    /// aliases so decoders can enforce a single wire representation.
+    #[must_use]
+    pub fn from_canonical_str(s: &str) -> Option<Self> {
+        use AlgorithmId::*;
+        match s {
+            "AES-256-GCM" => Some(Aes256Gcm),
+            "XCHACHA20-POLY1305" => Some(XChaCha20Poly1305),
+            "HKDF-SHA-256" => Some(HkdfSha256),
+            "HKDF-SHA-512" => Some(HkdfSha512),
+            "ARGON2ID" => Some(Argon2id),
+            "ML-KEM-768" => Some(MlKem768),
+            "X25519" => Some(X25519),
+            "X25519-ML-KEM-768-HYBRID" => Some(X25519MlKem768Hybrid),
+            "ML-DSA-65" => Some(MlDsa65),
+            "SLH-DSA-SHA2-128S" => Some(SlhDsaSha2_128s),
             _ => None,
         }
     }
@@ -196,6 +226,8 @@ mod tests {
             AlgorithmId::HkdfSha512,
             AlgorithmId::Argon2id,
             AlgorithmId::MlKem768,
+            AlgorithmId::X25519,
+            AlgorithmId::X25519MlKem768Hybrid,
             AlgorithmId::MlDsa65,
             AlgorithmId::SlhDsaSha2_128s,
         ] {
@@ -207,5 +239,11 @@ mod tests {
         );
         assert_eq!(AlgorithmId::from_str_ci("not-an-algorithm"), None);
         assert_eq!(AlgorithmId::from_str_ci(""), None);
+        assert_eq!(
+            AlgorithmId::from_canonical_str("AES-256-GCM"),
+            Some(AlgorithmId::Aes256Gcm)
+        );
+        assert_eq!(AlgorithmId::from_canonical_str("aes-256-gcm"), None);
+        assert_eq!(AlgorithmId::from_canonical_str("AES256GCM"), None);
     }
 }

@@ -3,9 +3,10 @@
 **A universal, cross-platform, open-source-first encryption ecosystem** for
 individuals, developers, businesses, and organizations.
 
-> **Status: Phase 2B — Foundation engineering (implementation complete; CI and
-> independent review pending).** Reviewed AEAD, hash, HMAC, and HKDF wrappers now
-> exist in `aegis-primitives`. All Phase 2 original research candidates were
+> **Status: Phase 2B implementation is complete; CI and independent review are
+> pending.** The requested Phase 4 cryptographic core is implemented, but its
+> validation and independent review gates remain open. AEAD, hash, KDF, KEM,
+> key-management contracts, and provider interfaces are present. All Phase 2 original research candidates were
 > rejected for production. The requested Phase 3 experimental-prototype track is
 > **blocked** because no candidate was approved; no prototype code was added. See
 > [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
@@ -94,9 +95,10 @@ AegisCrypt follows non-negotiable security rules:
 
 1. **No invented security claims.** No algorithm, format, or release is described
    with absolute marketing claims about being impossible to break.
-2. **Established primitives only in production.** AES-256-GCM,
-   XChaCha20-Poly1305, HKDF, Argon2id, ML-KEM, ML-DSA, and SLH-DSA are taken from
-   reviewed libraries; AegisCrypt does not implement them from scratch.
+2. **Established primitives only.** AES-256-GCM, XChaCha20-Poly1305, HKDF,
+   Argon2id, ML-KEM, ML-DSA, and SLH-DSA are delegated to selected libraries or
+   explicitly deferred; AegisCrypt does not implement them from scratch. This
+   project has not independently audited the providers or compositions.
 3. **Strict separation between production code and experimental research.**
 4. **Authenticated encryption for all confidentiality.**
 5. **No logging of secrets.** Keys, passwords, plaintext, and derived material are
@@ -176,6 +178,7 @@ supported, audited, or safe to deploy.
 | [`research/original/README.md`](research/original/README.md) | Phase 2 original research and verdicts |
 | [`research/original/REVIEW.md`](research/original/REVIEW.md) | Why all five candidates were rejected |
 | [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) | Phase 2B work, test evidence, and limitations |
+| [`docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md) | Requested Phase 4 core, provider maturity, test evidence, and open review gates |
 | [`docs/adr/ADR-0010-primitive-backends.md`](docs/adr/ADR-0010-primitive-backends.md) | Reviewed primitive backends and version pinning |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
 | [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |
@@ -185,8 +188,9 @@ supported, audited, or safe to deploy.
 
 ## Development
 
-Requirements: Rust 1.75 or newer (`rustup` recommended), Python 3.9+ for the
-documentation checks.
+Requirements: Rust 1.75 or newer for the default workspace build (`rustup`
+recommended), Python 3.9+ for the documentation checks. The optional
+`ml-dsa-provider` feature requires Rust 1.87 or newer.
 
 ```bash
 cargo fmt --all -- --check

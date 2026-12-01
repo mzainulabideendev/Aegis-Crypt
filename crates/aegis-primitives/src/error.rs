@@ -31,6 +31,13 @@ pub enum PrimitiveError {
         /// Supplied length in bytes.
         actual: usize,
     },
+    /// An AEAD message exceeded the per-operation input limit.
+    InputTooLarge {
+        /// Maximum accepted length in bytes.
+        maximum: usize,
+        /// Supplied length in bytes.
+        actual: usize,
+    },
     /// Encryption failed (for example, an internal cipher failure).
     EncryptionFailed,
     /// Authentication or decryption failed. Intentionally indistinguishable
@@ -46,6 +53,18 @@ pub enum PrimitiveError {
     },
     /// A keyed hash was given a key that the backend rejected.
     InvalidMacKey,
+    /// The cryptographic context is malformed or unsupported.
+    InvalidContext,
+    /// A persisted nonce counter is outside the permitted range.
+    InvalidNonceState,
+    /// The per-key encryption invocation limit has been reached.
+    NonceExhausted,
+    /// The wrapped-key algorithm does not match the key-wrapping key.
+    AlgorithmMismatch,
+    /// The public key produced an all-zero X25519 shared secret.
+    NonContributoryKey,
+    /// A reviewed cryptographic backend operation failed.
+    BackendFailure,
 }
 
 impl fmt::Display for PrimitiveError {
@@ -69,6 +88,9 @@ impl fmt::Display for PrimitiveError {
                     "invalid ciphertext length: minimum {minimum} bytes, got {actual}"
                 )
             }
+            PrimitiveError::InputTooLarge { maximum, actual } => {
+                write!(f, "input too large: maximum {maximum} bytes, got {actual}")
+            }
             PrimitiveError::EncryptionFailed => write!(f, "encryption failed"),
             PrimitiveError::AuthenticationFailed => write!(f, "authentication failed"),
             PrimitiveError::InvalidOutputLength { requested, maximum } => {
@@ -78,6 +100,12 @@ impl fmt::Display for PrimitiveError {
                 )
             }
             PrimitiveError::InvalidMacKey => write!(f, "invalid MAC key"),
+            PrimitiveError::InvalidContext => write!(f, "invalid cryptographic context"),
+            PrimitiveError::InvalidNonceState => write!(f, "invalid nonce state"),
+            PrimitiveError::NonceExhausted => write!(f, "nonce sequence exhausted"),
+            PrimitiveError::AlgorithmMismatch => write!(f, "algorithm mismatch"),
+            PrimitiveError::NonContributoryKey => write!(f, "non-contributory public key"),
+            PrimitiveError::BackendFailure => write!(f, "cryptographic backend failure"),
         }
     }
 }

@@ -2,7 +2,9 @@
 
 - **Status:** Phase 0 design baseline, version 1.0
 - **Date:** 2026-12-01
-- **Implementation status:** design only; primitives are not implemented
+- **Implementation status:** cryptographic-core wrappers exist; validation and
+  independent review remain pending. See
+  [`../docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](../docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md).
 - **Related:** [`THREAT_MODEL.md`](THREAT_MODEL.md), [`SECURITY_OBJECTIVES.md`](SECURITY_OBJECTIVES.md), [`FILE_FORMAT_REQUIREMENTS.md`](FILE_FORMAT_REQUIREMENTS.md)
 
 This document describes the intended architecture of the AegisCrypt production
@@ -70,7 +72,7 @@ production layer imports from `research/`.
 | `aegis-message` | Message framing and recipient handling | Define a new transport protocol |
 | `aegis-ffi` | C ABI, error mapping, panic containment | Contain crypto logic |
 
-## 3. Approved production algorithms
+## 3. Selected algorithms and provider status
 
 All are subject to dependency review before use. None is implemented in Phase 0.
 
@@ -82,11 +84,17 @@ All are subject to dependency review before use. None is implemented in Phase 0.
 | Key derivation | HKDF-SHA-256 / SHA-512 | Domain-separated labels, 32/64-byte outputs | `hkdf` (RustCrypto) | RFC 5869 |
 | Hash | SHA-256 / SHA-512 / SHA-3 | Standard | `sha2`, `sha3` (RustCrypto) | FIPS 180-4 / 202 |
 | Classical KEM | X25519 | Ephemeral, hashed into hybrid combiner | `x25519-dalek` (reviewed) | RFC 7748 |
-| Post-quantum KEM | ML-KEM-768 | FIPS 203 parameters | `ml-kem` / PQClean-derived | FIPS 203 |
-| Classical signature | Ed25519 | Where a classical component is required | `ed25519-dalek` | RFC 8032 |
-| Post-quantum signature | ML-DSA-65 | FIPS 204 parameters | `ml-dsa` / PQClean-derived | FIPS 204 |
-| Hash-based signature | SLH-DSA-SHA2-128s | Stateless, conservative option | `slh-dsa` | FIPS 205 |
+| Post-quantum KEM | ML-KEM-768 | FIPS 203 parameter set | `ml-kem` 0.2.3 (RustCrypto) | FIPS 203 |
+| Hybrid key establishment | X25519 + ML-KEM-768 | AegisCrypt-specific HKDF-SHA-256 combiner | `x25519-dalek` 2.0.1 + `ml-kem` 0.2.3 | RFC 7748 + FIPS 203 components; composition is not standardized |
+| Post-quantum signature | ML-DSA-65 | FIPS 204 parameter set; optional feature, Rust 1.87+ | `ml-dsa` 0.1.2 (RustCrypto) | FIPS 204 |
+| Hash-based signature | SLH-DSA-SHA2-128s | FIPS 205 parameter set; deferred, no provider | No backend selected | FIPS 205 |
 | CSPRNG | OS CSPRNG | `getrandom` | `getrandom` | OS |
+
+This table describes the intended choices and current providers, not certification
+or an independent review. The ML-KEM and ML-DSA Rust crates are pre-1.0 and receive
+additional maturity scrutiny. ML-DSA is optional because its selected crate has a
+higher MSRV and has not met the default-build review gate. SLH-DSA is identified
+but unavailable; no fallback is permitted.
 
 ### Why XChaCha20-Poly1305 is the default AEAD
 
@@ -150,12 +158,13 @@ record.
 
 ## 6. Nonces and replay resistance
 
-- **XChaCha20-Poly1305:** 192-bit random nonce per key; collision probability is
-  negligible for the documented per-key message limits.
-- **AES-256-GCM:** 96-bit nonce derived as a keyed function of a 64-bit counter
-  under a per-container key, or a random 96-bit nonce only within a hard,
-  documented message limit. The choice must be specified and tested; ad hoc random
-  96-bit nonces are not acceptable at scale.
+- **Managed AEAD wrappers:** both algorithms use a per-key monotonic counter
+  encoded into the final eight nonce bytes. State must be atomically persisted
+  with the key in rollback-resistant storage; a key rollback can repeat nonces.
+- **AES-256-GCM:** the selected 96-bit nonce encoding is counter-based, not random.
+  The managed API limits a key to 2^32 encryption invocations.
+- **XChaCha20-Poly1305:** the 192-bit nonce is also counter-based by this wrapper;
+  random-nonce mode is not currently exposed by the managed API.
 - **Chunk uniqueness:** every chunk's nonce or counter MUST be unique under its
   key, and the chunk index MUST be bound as AAD.
 - **Replay:** containers are single-use objects; replay protection is the
@@ -195,20 +204,24 @@ record.
 
 | Component | State |
 |---|---|
-| `aegis-core` identifiers, errors, `SecretBytes` | Implemented, tested; no primitives |
-| `aegis-primitives` | Placeholder |
-| `aegis-kdf`, `aegis-kem` | Placeholder |
-| `aegis-format`, `aegis-file`, `aegis-stream`, `aegis-message` | Placeholder |
-| `aegis-keymanager`, `aegis-ffi` | Placeholder |
+| `aegis-core` identifiers, errors, `SecretBytes`, algorithm metadata | Implemented and tested |
+| `aegis-primitives` AEAD, hashes, randomness, key wrapping, ML-KEM/X25519 wrappers | Implemented; no independent review; one-shot messages capped at 64 MiB |
+| `aegis-primitives` ML-DSA-65 | Optional provider; no external signature KAT in this workspace |
+| `aegis-primitives` SLH-DSA-SHA2-128s | Explicitly deferred; no provider |
+| `aegis-kdf` HKDF and bounded Argon2id | Implemented; independent review pending |
+| `aegis-kem` X25519 + ML-KEM-768 hybrid | Implemented; custom combiner needs written security review |
+| `aegis-keymanager` | Key lifecycle and secure-store contract only; no platform backend |
+| `aegis-format`, `aegis-file`, `aegis-stream`, `aegis-message` | Not implemented |
+| `aegis-ffi` | Not implemented |
 | Container format v1 | Requirements only; not specified byte-for-byte |
-| Test vectors | None yet |
+| External vectors | AEAD, hash, HMAC, HKDF KATs plus one NIST ACVP ML-KEM-768 encapsulation vector; no hybrid-combiner or ML-DSA KAT |
 
-The presence of a design in this document does not imply the design is implemented,
-reviewed, or safe.
+Implemented APIs are not evidence of audit, certification, or production readiness.
 
 ## 11. Open design questions
 
-- Exact hybrid combiner construction and transcript binding.
+- Independent review and interoperability vectors for the hybrid combiner and
+  signature provider.
 - Whether metadata (file names) is encrypted by default or opt-in.
 - Key commitment mechanism compatible with the chosen AEADs.
 - Random-access layout and its interaction with truncation resistance.

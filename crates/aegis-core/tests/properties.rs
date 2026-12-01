@@ -112,6 +112,7 @@ fn algorithm_id_string_roundtrip() {
         AlgorithmId::HkdfSha512,
         AlgorithmId::Argon2id,
         AlgorithmId::MlKem768,
+        AlgorithmId::X25519MlKem768Hybrid,
         AlgorithmId::MlDsa65,
         AlgorithmId::SlhDsaSha2_128s,
     ];
@@ -121,5 +122,6 @@ fn algorithm_id_string_roundtrip() {
             AlgorithmId::from_str_ci(&id.as_str().to_ascii_lowercase()),
             Some(id)
         );
+        assert_eq!(AlgorithmId::from_canonical_str(id.as_str()), Some(id));
     }
 }
