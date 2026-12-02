@@ -65,6 +65,11 @@ A new dependency is acceptable only if all of the following hold:
 - Must be pinned to an exact version in the crate manifest.
 - Must be wrapped in `aegis-primitives`; other crates must not import the upstream
   crate directly.
+- **Protocol frameworks are not primitives.** A mature protocol implementation
+  (for example `snow` for Noise) may be imported directly by the crate that owns
+  the protocol profile, provided it is pinned exactly, delegates primitives to
+  approved backends, and an ADR records the choice. The Phase 7 exception is
+  [`ADR-0012`](adr/ADR-0012-secure-messaging.md), used only by `aegis-message`.
 - Must have known-answer tests in `tests/vectors/`.
 - Upgrades require re-running KATs, reviewing the changelog, and checking
   advisories.

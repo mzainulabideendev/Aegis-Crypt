@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt streaming scaffold (placeholder; no streaming yet)."
+description = "AegisCrypt streaming transfer profile over authenticated messaging sessions."
 
 [dependencies]
+aegis-message.workspace = true
+aegis-primitives.workspace = true

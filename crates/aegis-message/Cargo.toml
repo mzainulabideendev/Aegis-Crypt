@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt messaging scaffold (placeholder; no messaging yet)."
+description = "AegisCrypt secure messaging profile over the Noise Protocol Framework."
 
 [dependencies]
+aegis-core.workspace = true
+aegis-primitives.workspace = true
+snow.workspace = true
+zeroize.workspace = true

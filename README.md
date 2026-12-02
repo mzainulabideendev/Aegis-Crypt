@@ -13,7 +13,11 @@ individuals, developers, businesses, and organizations.
 > backups, and OS-backed sealed storage, with Windows DPAPI tested locally and
 > the Apple, Linux, and Android paths implemented against platform contracts.
 > AEAD, hash, KDF, KEM, key-management contracts, and provider interfaces are
-> present. All Phase 2 original research candidates were
+> present. The requested Phase 7 messaging and streaming profile is also an
+> implementation draft: it reuses the Noise `XX` handshake via `snow` with
+> versioned framing, replay/order protection, expiry, rotation, and chunked
+> streaming, but its custom framing and streaming semantics are unreviewed and
+> the handshake is not post-quantum. All Phase 2 original research candidates were
 > rejected for production. The requested Phase 3 experimental-prototype track is
 > **blocked** because no candidate was approved; no prototype code was added. See
 > [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
@@ -188,6 +192,8 @@ supported, audited, or safe to deploy.
 | [`docs/PHASE_2B_REPORT.md`](docs/PHASE_2B_REPORT.md) | Phase 2B work, test evidence, and limitations |
 | [`docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md) | Requested Phase 4 core, provider maturity, test evidence, and open review gates |
 | [`tests/vectors/`](tests/vectors/) | Deterministic password and recipient file-container vectors |
+| [`specifications/SECURE_MESSAGING.md`](specifications/SECURE_MESSAGING.md) | Phase 7 messaging and streaming profile, limits, and limitations |
+| [`docs/adr/ADR-0012-secure-messaging.md`](docs/adr/ADR-0012-secure-messaging.md) | Noise `XX` messaging decision and rationale |
 | [`docs/adr/ADR-0010-primitive-backends.md`](docs/adr/ADR-0010-primitive-backends.md) | Reviewed primitive backends and version pinning |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |
 | [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) | Dependency trust and supply chain |

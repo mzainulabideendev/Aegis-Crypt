@@ -277,6 +277,33 @@ Even with every mitigation implemented:
 - **The hybrid combiner is custom.** The X25519 + ML-KEM-768 composition in
   `aegis-kem` is AegisCrypt-specific and has not been independently analyzed.
 
+### 8.1 Messaging and streaming
+
+The Phase 7 messaging profile reuses the reviewed Noise `XX` handshake but adds
+AegisCrypt-specific framing, metadata, rotation, and streaming semantics. The
+following limitations are explicit:
+
+- **Traffic analysis is out of scope.** Message sizes, timing, session lifetime,
+  and the fact that two identities communicate remain observable to a network
+  observer even though message content and metadata fields are encrypted.
+- **Identity verification is caller-driven.** A pinned key must come from an
+  out-of-band channel. Unverified mode performs no authentication, and
+  fingerprints are comparison aids, not certificates.
+- **Relay and server trust.** A relay can deny service and observe connection
+  metadata. It cannot decrypt message content without the session keys, but it is
+  trusted for availability and metadata handling.
+- **No post-quantum messaging.** The handshake is X25519 only and does not use
+  the unproven hybrid combiner.
+- **Reliable delivery is assumed.** A lost or reordered frame fails
+  authentication and requires a new handshake; streaming resume re-establishes
+  trust separately and does not attest to bytes received earlier.
+- **Endpoint compromise is fatal.** Malware that reads process memory or the OS
+  obtains plaintext and session keys.
+- **The application profile is unreviewed.** The Noise handshake is established,
+  but the framing, rotation schedule, and stream chunk format are AegisCrypt
+  designs awaiting independent review.
+
+
 ## 9. Threat-model maintenance
 
 - Update this document at every phase gate and whenever a format, algorithm, or

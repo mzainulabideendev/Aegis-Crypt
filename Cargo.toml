@@ -50,11 +50,19 @@ ml-dsa = { version = "=0.1.2", default-features = false, features = ["alloc", "z
 # Classical key-agreement backend.
 x25519-dalek = "=2.0.1"
 
+# Noise Protocol Framework implementation used by the Phase 7 secure-messaging
+# profile. Pinned exactly; see ADR-0012. This is protocol machinery, not a
+# primitive implementation, and it delegates to the RustCrypto backends above.
+snow = "=0.9.6"
+
 # Internal AegisCrypt crates.
 aegis-core = { path = "crates/aegis-core", version = "0.1.0" }
 aegis-primitives = { path = "crates/aegis-primitives", version = "0.1.0" }
 aegis-kdf = { path = "crates/aegis-kdf", version = "0.1.0" }
 aegis-kem = { path = "crates/aegis-kem", version = "0.1.0" }
+aegis-keymanager = { path = "crates/aegis-keymanager", version = "0.1.0" }
+aegis-message = { path = "crates/aegis-message", version = "0.1.0" }
+aegis-stream = { path = "crates/aegis-stream", version = "0.1.0" }
 aegis-format = { path = "crates/aegis-format", version = "0.1.0" }
 
 [profile.release]

@@ -83,6 +83,12 @@ dependencies = [
 [[package]]
 name = "aegis-message"
 version = "0.1.0"
+dependencies = [
+ "aegis-core",
+ "aegis-primitives",
+ "snow",
+ "zeroize",
+]
 
 [[package]]
 name = "aegis-primitives"
@@ -109,6 +115,10 @@ dependencies = [
 [[package]]
 name = "aegis-stream"
 version = "0.1.0"
+dependencies = [
+ "aegis-message",
+ "aegis-primitives",
+]
 
 [[package]]
 name = "aes"
@@ -1514,6 +1524,22 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+
+[[package]]
+name = "snow"
+version = "0.9.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "850948bee068e713b8ab860fe1adc4d109676ab4c3b621fd8147f06b261f2f85"
+dependencies = [
+ "aes-gcm",
+ "blake2",
+ "chacha20poly1305",
+ "curve25519-dalek",
+ "rand_core",
+ "rustc_version",
+ "sha2",
+ "subtle",
+]
 
 [[package]]
 name = "spki"

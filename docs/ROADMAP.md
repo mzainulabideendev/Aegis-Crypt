@@ -5,8 +5,10 @@
   present (validation and independent review pending); requested Phase 5 file
   engine draft present (validation and independent review pending); requested
   Phase 6 key-management implementation present (platform, combiner, and
-  independent review pending); requested experimental prototype track blocked (no
-  approved candidate)
+  independent review pending); requested Phase 7 secure messaging and streaming
+  implementation present (independent review, fuzzing, and interoperability
+  pending); requested experimental prototype track blocked (no approved
+  candidate)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -25,7 +27,7 @@ yet.
 | 3 | Key derivation and encapsulation | Not started |
 | — | Experimental prototype track (requested Phase 3) | **Blocked** (no approved candidate) |
 | 4 | Container format and file encryption | **Implementation draft present; validation and review pending** |
-| 5 | Streaming and messaging | Not started |
+| 5 | Streaming and messaging | **Implementation draft present; validation and review pending** |
 | 6 | Key management and C ABI | **Key-management draft present; ABI not started; review pending** |
 | 7 | Language SDKs | Not started |
 | 8 | Applications | Not started |
@@ -71,6 +73,26 @@ exercised here; Android requires a host-supplied bridge. The X25519 + ML-KEM-768
 combiner is AegisCrypt-specific and has not been independently analyzed. Platform
 integration tests, fuzzing, and external review remain outstanding. The C ABI is
 **not** part of this requested milestone and is not implemented.
+
+### Requested Phase 7 — Secure Messaging and Streaming
+
+The requested Phase 7 secure messaging and streaming profile is implemented in
+`aegis-message` and `aegis-stream`. It reuses the established Noise `XX`/`XXpsk0`
+handshake via `snow@0.9.6` (X25519, ChaCha20-Poly1305, SHA-256) and adds an
+AegisCrypt-specific profile: versioned framing, pinned or explicitly unverified
+identity, authenticated metadata, replay and ordering rejection, session expiry,
+per-direction key rotation, and chunked streaming with truncation and resume
+checks.
+
+The specification is in
+[`specifications/SECURE_MESSAGING.md`](../specifications/SECURE_MESSAGING.md) and
+the decision is recorded in
+[`ADR-0012`](adr/ADR-0012-secure-messaging.md). State is an **implementation
+draft**: the Noise handshake is established, but the framing, rotation schedule,
+and streaming semantics are AegisCrypt-specific and have not been independently
+reviewed. The profile is X25519 only; PQ messaging, parser fuzzing,
+interoperability vectors, server/relay trust analysis, and external review
+remain outstanding.
 
 ### Note on pre-existing scaffolding
 

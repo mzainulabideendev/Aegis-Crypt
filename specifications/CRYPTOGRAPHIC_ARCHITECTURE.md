@@ -236,7 +236,9 @@ record.
 | `aegis-kdf` HKDF and bounded Argon2id | Implemented; independent review pending |
 | `aegis-kem` X25519 + ML-KEM-768 hybrid | Implemented; custom combiner needs written security review |
 | `aegis-keymanager` | Key lifecycle, password/recipient envelopes, backups, and OS-backed sealed storage (DPAPI, Keychain, Secret Service, Android bridge contract) | Implemented; platform and combiner review pending; Android needs a host bridge |
-| `aegis-format`, `aegis-file`, `aegis-stream`, `aegis-message` | Not implemented |
+| `aegis-format`, `aegis-file` | Implemented; independent review pending |
+| `aegis-message` | Noise `XX`/`XXpsk0` (X25519, ChaCha20-Poly1305, SHA-256) session establishment, authenticated framing, replay/order checks, expiry, and per-direction rotation; AegisCrypt profile unreviewed |
+| `aegis-stream` | Chunked streaming over `aegis-message` with ordering, length, final-chunk, truncation, and resume checks; no new cryptography |
 | `aegis-ffi` | Not implemented |
 | Container format v1 | Requirements only; not specified byte-for-byte |
 | External vectors | AEAD, hash, HMAC, HKDF KATs plus one NIST ACVP ML-KEM-768 encapsulation vector; no hybrid-combiner or ML-DSA KAT |
@@ -254,6 +256,10 @@ Implemented APIs are not evidence of audit, certification, or production readine
   synthetic-IV construction.
 - Streaming rekey strategy for very large files.
 - Format for key backup and multi-device recovery.
+- A reviewed hybrid post-quantum handshake for messaging; the current profile is
+  X25519 only.
+- Whether a relay/server model needs additional metadata protection and
+  availability guarantees.
 
 These must be resolved in later specifications and ADRs, with security review
 before implementation.
