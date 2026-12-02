@@ -1,0 +1,9 @@
+﻿<Solution>
+  <Project Path="AegisCrypt.Mobile.Android/AegisCrypt.Mobile.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="AegisCrypt.Mobile.iOS/AegisCrypt.Mobile.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="AegisCrypt.Mobile/AegisCrypt.Mobile.csproj" />
+</Solution>

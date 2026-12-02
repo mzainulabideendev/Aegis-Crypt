@@ -13,7 +13,8 @@ encryption and decryption using either:
 - a password-derived wrapping key (Argon2id wraps a per-file data key); or
 - a single recipient's X25519 + ML-KEM-768 hybrid key profile.
 
-The API also exposes recursive folder methods in Rust. Other language bindings
+The Rust API, C ABI, and .NET binding expose recursive password-based folder
+operations with chunk progress and cancellation. The other language bindings
 currently expose single-file operations only. Passwords and recipient private
 keys are caller-owned inputs; applications must obtain and store them through
 their own approved secret/key-management systems. Recipient IDs are stable
@@ -25,9 +26,9 @@ an untrusted header cannot request a library or implementation.
 
 ## 2. Versions and compatibility
 
-The Rust crate API is `aegis-sdk` version `0.1.0`, reports API `(1, 0)`, and
+The Rust crate API is `aegis-sdk` version `0.1.0`, reports API `(1, 1)`, and
 requires Rust 1.75 or newer. The C ABI reports `(major << 16) | minor` from
-`aegis_api_version()`; current value is `0x00010000`. Consumers must check the
+`aegis_api_version()`; current value is `0x00010001`. Consumers must check the
 major version at startup. A major change may break ABI; a minor change is
 backward-compatible and may add symbols. Existing C symbols, status values,
 and argument meanings are frozen for major version 1.
@@ -43,6 +44,16 @@ A chunk size of zero selects the 1 MiB default. Explicit chunk sizes are 64 KiB
 multiples from 64 KiB through 4 MiB. Output is never silently overwritten.
 Decryption publishes plaintext only after the complete container, manifest,
 and end-of-file authenticate.
+
+Folder operations require a new destination directory. They reject
+overlapping source/destination trees and never merge into existing directories.
+Each file is staged and published independently only after complete
+authentication. If cancelled or if a later file fails, earlier published
+outputs remain and the folder is incomplete; the current staged file is
+discarded. There is no folder-wide atomic transaction or automatic rollback.
+Use a new destination to retry, and do not treat a partial destination as a
+complete folder. Empty directories are not represented. Folder progress counts
+committed files separately from bytes in the current, not-yet-published file.
 
 Recipient key lengths are fixed for the v1 hybrid profile:
 
@@ -72,6 +83,7 @@ does not contain paths, passwords, keys, plaintext, or backend details.
 | 6 | `AEGIS_UNSUPPORTED_PROFILE` | Unlock method does not match the container profile |
 | 7 | `AEGIS_CRYPTO_FAILURE` | Malformed/unsupported format or cryptographic backend operation failed |
 | 8 | `AEGIS_PUBLICATION_DURABILITY_FAILURE` | Output may already be published; final cleanup or durability sync failed |
+| 9 | `AEGIS_OPERATION_CANCELLED` | Cancellation stopped the operation; completed folder files may remain |
 | 255 | `AEGIS_INTERNAL_FAILURE` | Unclassified error or caught Rust panic |
 
 `aegis_status_name()` returns a static process-lifetime C string. Applications
@@ -136,6 +148,12 @@ For recipient encryption use `encrypt_file_for_recipient` and provide an
 application-managed recipient ID, ML-KEM-768 public key, and X25519 public key.
 For decryption use the matching password or recipient private-key method.
 Output paths must be new paths.
+
+For recursive password-protected folders, the .NET binding exposes
+`EncryptFolderWithProgress` and `DecryptFolderWithProgress`. The callback
+reports committed-file counts and processed bytes; cancellation is cooperative
+at chunk boundaries. A cancelled operation may leave earlier individually
+authenticated outputs, so the destination is not a complete folder.
 
 ### C
 

@@ -1,0 +1,6 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:AegisCrypt.App"
+             x:Class="AegisCrypt.Mobile.Views.MainView">
+    <app:MainContent />
+</UserControl>

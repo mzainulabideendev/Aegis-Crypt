@@ -94,6 +94,32 @@ pub struct OperationReport {
     pub plaintext_bytes: u64,
 }
 
+/// Progress for one file operation. Decryption may not know the plaintext
+/// total until the authenticated manifest is reached.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OperationProgress {
+    /// Plaintext bytes processed so far.
+    pub bytes_processed: u64,
+    /// Total plaintext bytes, when known.
+    pub total_bytes: Option<u64>,
+}
+
+/// Progress for a recursively processed folder. `files_completed` counts only
+/// files whose authenticated output has been published. `bytes_processed` may
+/// include data from the current, not-yet-published file. The total plaintext
+/// size is unknown until the operation completes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FolderProgress {
+    /// Number of files with completely published outputs.
+    pub files_completed: u64,
+    /// Number of regular files/containers discovered before processing.
+    pub files_total: u64,
+    /// Plaintext bytes processed, including any current staged file.
+    pub bytes_processed: u64,
+    /// Total plaintext bytes, available only after successful completion.
+    pub total_bytes: Option<u64>,
+}
+
 /// Recipient public key material for the fixed v1 hybrid profile.
 #[derive(Clone, Copy)]
 pub struct RecipientPublicKey<'a> {
@@ -130,6 +156,8 @@ pub enum FileError {
     IntegrityFailure,
     /// The requested output already exists; output is never silently replaced.
     OutputExists,
+    /// The caller cancelled before authenticated output was published.
+    Cancelled,
     /// Invalid password or caller-supplied operation parameter.
     InvalidInput,
     /// Invalid or unsafe path, symlink, or file type.
@@ -152,6 +180,7 @@ impl core::fmt::Display for FileError {
             Self::Format(error) => error.fmt(f),
             Self::IntegrityFailure => f.write_str("container authentication failed"),
             Self::OutputExists => f.write_str("output already exists"),
+            Self::Cancelled => f.write_str("operation cancelled"),
             Self::InvalidInput => f.write_str("invalid password or operation input"),
             Self::UnsafePath => f.write_str("unsafe or unsupported filesystem path"),
             Self::ResourceLimit => f.write_str("file or container exceeds configured limits"),
@@ -219,6 +248,20 @@ pub fn encrypt_file_with_password(
     password: &[u8],
     options: &FileOptions,
 ) -> Result<OperationReport, FileError> {
+    encrypt_file_with_password_with_progress(input, output, password, options, |_| true)
+}
+
+/// Encrypts a file and reports progress after each complete authenticated
+/// chunk is written to the private temporary output. Returning `false`
+/// cancels the operation; the temporary output is discarded and never
+/// published.
+pub fn encrypt_file_with_password_with_progress(
+    input: impl AsRef<Path>,
+    output: impl AsRef<Path>,
+    password: &[u8],
+    options: &FileOptions,
+    mut progress: impl FnMut(OperationProgress) -> bool,
+) -> Result<OperationReport, FileError> {
     validate_password(password)?;
     let input = input.as_ref();
     let output = output.as_ref();
@@ -233,7 +276,7 @@ pub fn encrypt_file_with_password(
     let (header, header_bytes, mut dek) =
         create_password_header(password, options.chunk_size, &options.user_metadata)?;
     destination.file_mut()?.write_all(&header_bytes)?;
-    let (chunk_count, plaintext_len) = encrypt_chunks(
+    let (chunk_count, plaintext_len) = encrypt_chunks_with_progress(
         &mut source,
         destination.file_mut()?,
         &mut dek,
@@ -244,6 +287,7 @@ pub fn encrypt_file_with_password(
         &path_name,
         mode,
         options.user_metadata.clone(),
+        &mut progress,
     )?;
     destination.publish(output, mode_private())?;
     Ok(OperationReport {
@@ -297,8 +341,25 @@ pub fn decrypt_file_with_password(
     output: impl AsRef<Path>,
     password: &[u8],
 ) -> Result<OperationReport, FileError> {
+    decrypt_file_with_password_with_progress(input, output, password, |_| true)
+}
+
+/// Decrypts a password container with per-chunk progress and safe cancellation.
+/// Plaintext remains in a private temporary file and is never published if the
+/// callback cancels or any record/manifest authentication fails.
+pub fn decrypt_file_with_password_with_progress(
+    input: impl AsRef<Path>,
+    output: impl AsRef<Path>,
+    password: &[u8],
+    mut progress: impl FnMut(OperationProgress) -> bool,
+) -> Result<OperationReport, FileError> {
     validate_password(password)?;
-    decrypt_file(input.as_ref(), output.as_ref(), Unlock::Password(password))
+    decrypt_file_with_progress(
+        input.as_ref(),
+        output.as_ref(),
+        Unlock::Password(password),
+        &mut progress,
+    )
 }
 
 /// Decrypts a recipient container. The recipient identifier must match.
@@ -322,15 +383,93 @@ pub fn encrypt_folder_with_password(
     password: &[u8],
     options: &FileOptions,
 ) -> Result<OperationReport, FileError> {
+    encrypt_folder_with_password_with_progress(input_dir, output_dir, password, options, |_| true)
+}
+
+/// Recursively encrypts a folder, reporting chunk progress and allowing
+/// cancellation. Completed container files remain valid and published after
+/// cancellation or a later-file failure; an incomplete current container is
+/// discarded. Use a new destination directory to retry.
+pub fn encrypt_folder_with_password_with_progress(
+    input_dir: impl AsRef<Path>,
+    output_dir: impl AsRef<Path>,
+    password: &[u8],
+    options: &FileOptions,
+    mut progress: impl FnMut(FolderProgress) -> bool,
+) -> Result<OperationReport, FileError> {
     validate_password(password)?;
-    encrypt_folder(
-        input_dir.as_ref(),
-        output_dir.as_ref(),
-        options,
-        |input, output, path| {
-            encrypt_file_internal(input, output, options, path, Wrap::Password(password))
-        },
-    )
+    validate_options(options)?;
+    let input_dir = input_dir.as_ref();
+    let output_dir = output_dir.as_ref();
+    validate_folder_paths(input_dir, output_dir)?;
+
+    let mut files = Vec::new();
+    collect_files(input_dir, input_dir, 0, &mut files)?;
+    let files_total = u64::try_from(files.len()).map_err(|_| FileError::ResourceLimit)?;
+    if !progress(FolderProgress {
+        files_completed: 0,
+        files_total,
+        bytes_processed: 0,
+        total_bytes: None,
+    }) {
+        return Err(FileError::Cancelled);
+    }
+    create_private_directory(output_dir)?;
+
+    let mut report = OperationReport::default();
+    for (input, relative) in files {
+        let completed_bytes = report.plaintext_bytes;
+        let mut published = None;
+        for _ in 0..8 {
+            let random = random_array::<16>()?;
+            let output = output_dir.join(format!("{}.agc", hex::encode(random)));
+            let result = encrypt_file_internal_with_progress(
+                &input,
+                &output,
+                options,
+                &relative,
+                Wrap::Password(password),
+                &mut |state| {
+                    progress(FolderProgress {
+                        files_completed: report.files,
+                        files_total,
+                        bytes_processed: completed_bytes.saturating_add(state.bytes_processed),
+                        total_bytes: None,
+                    })
+                },
+            );
+            match result {
+                Ok(length) => {
+                    published = Some(length);
+                    break;
+                }
+                Err(FileError::OutputExists) => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        let length = published.ok_or(FileError::ResourceLimit)?;
+        report.files += 1;
+        report.plaintext_bytes = report
+            .plaintext_bytes
+            .checked_add(length)
+            .ok_or(FileError::ResourceLimit)?;
+        let keep_going = progress(FolderProgress {
+            files_completed: report.files,
+            files_total,
+            bytes_processed: report.plaintext_bytes,
+            total_bytes: None,
+        });
+        if !keep_going && report.files < files_total {
+            return Err(FileError::Cancelled);
+        }
+    }
+    let _ = progress(FolderProgress {
+        files_completed: report.files,
+        files_total,
+        bytes_processed: report.plaintext_bytes,
+        total_bytes: Some(report.plaintext_bytes),
+    });
+    Ok(report)
 }
 
 /// Recursively encrypts regular files for one hybrid recipient.
@@ -358,12 +497,78 @@ pub fn decrypt_folder_with_password(
     output_dir: impl AsRef<Path>,
     password: &[u8],
 ) -> Result<OperationReport, FileError> {
+    decrypt_folder_with_password_with_progress(input_dir, output_dir, password, |_| true)
+}
+
+/// Recursively decrypts a folder with chunk progress and cancellation.
+/// Each file is published only after its complete manifest authenticates.
+/// Files already published remain after cancellation or later-file failure;
+/// the destination must not be treated as a complete folder.
+pub fn decrypt_folder_with_password_with_progress(
+    input_dir: impl AsRef<Path>,
+    output_dir: impl AsRef<Path>,
+    password: &[u8],
+    mut progress: impl FnMut(FolderProgress) -> bool,
+) -> Result<OperationReport, FileError> {
     validate_password(password)?;
-    decrypt_folder(
-        input_dir.as_ref(),
-        output_dir.as_ref(),
-        Unlock::Password(password),
-    )
+    let input_dir = input_dir.as_ref();
+    let output_dir = output_dir.as_ref();
+    validate_folder_paths(input_dir, output_dir)?;
+    let mut containers = Vec::new();
+    collect_containers(input_dir, 0, &mut containers)?;
+    let files_total = u64::try_from(containers.len()).map_err(|_| FileError::ResourceLimit)?;
+    if !progress(FolderProgress {
+        files_completed: 0,
+        files_total,
+        bytes_processed: 0,
+        total_bytes: None,
+    }) {
+        return Err(FileError::Cancelled);
+    }
+    create_private_directory(output_dir)?;
+    let mut report = OperationReport::default();
+    for container in containers {
+        let stage_destination = output_dir.join(".aegis-staging-target");
+        let completed_bytes = report.plaintext_bytes;
+        let (mut staged, manifest) = decrypt_to_temp_with_progress(
+            &container,
+            &stage_destination,
+            Unlock::Password(password),
+            &mut |state| {
+                progress(FolderProgress {
+                    files_completed: report.files,
+                    files_total,
+                    bytes_processed: completed_bytes.saturating_add(state.bytes_processed),
+                    total_bytes: None,
+                })
+            },
+        )?;
+        validate_relative_path(&manifest.relative_path).map_err(|_| FileError::IntegrityFailure)?;
+        let output = safe_join(output_dir, &manifest.relative_path)?;
+        create_parent_directories(output_dir, &output)?;
+        staged.publish(&output, manifest.permission_bits)?;
+        report.files += 1;
+        report.plaintext_bytes = report
+            .plaintext_bytes
+            .checked_add(manifest.plaintext_len)
+            .ok_or(FileError::ResourceLimit)?;
+        let keep_going = progress(FolderProgress {
+            files_completed: report.files,
+            files_total,
+            bytes_processed: report.plaintext_bytes,
+            total_bytes: None,
+        });
+        if !keep_going && report.files < files_total {
+            return Err(FileError::Cancelled);
+        }
+    }
+    let _ = progress(FolderProgress {
+        files_completed: report.files,
+        files_total,
+        bytes_processed: report.plaintext_bytes,
+        total_bytes: Some(report.plaintext_bytes),
+    });
+    Ok(report)
 }
 
 /// Recursively decrypts `.agc` containers for one hybrid recipient.
@@ -606,6 +811,25 @@ fn encrypt_file_internal(
     relative_path: &str,
     wrapping: Wrap<'_>,
 ) -> Result<u64, FileError> {
+    encrypt_file_internal_with_progress(
+        input,
+        output,
+        options,
+        relative_path,
+        wrapping,
+        &mut |_| true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn encrypt_file_internal_with_progress(
+    input: &Path,
+    output: &Path,
+    options: &FileOptions,
+    relative_path: &str,
+    wrapping: Wrap<'_>,
+    progress: &mut impl FnMut(OperationProgress) -> bool,
+) -> Result<u64, FileError> {
     validate_options(options)?;
     validate_relative_path(relative_path)?;
     let mut source = open_regular_file(input)?;
@@ -622,7 +846,7 @@ fn encrypt_file_internal(
         }
     };
     destination.file_mut()?.write_all(&header_bytes)?;
-    let (_, plaintext_len) = encrypt_chunks(
+    let (_, plaintext_len) = encrypt_chunks_with_progress(
         &mut source,
         destination.file_mut()?,
         &mut dek,
@@ -633,6 +857,7 @@ fn encrypt_file_internal(
         relative_path,
         mode,
         options.user_metadata.clone(),
+        progress,
     )?;
     destination.publish(output, mode_private())?;
     Ok(plaintext_len)
@@ -651,6 +876,41 @@ fn encrypt_chunks(
     permission_bits: u32,
     user_metadata: Vec<u8>,
 ) -> Result<(u64, u64), FileError> {
+    encrypt_chunks_with_progress(
+        source,
+        destination,
+        dek,
+        header,
+        header_bytes,
+        chunk_size,
+        expected_len,
+        relative_path,
+        permission_bits,
+        user_metadata,
+        &mut |_| true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn encrypt_chunks_with_progress(
+    source: &mut File,
+    destination: &mut File,
+    dek: &mut AeadKey,
+    header: &Header,
+    header_bytes: &[u8],
+    chunk_size: u32,
+    expected_len: u64,
+    relative_path: &str,
+    permission_bits: u32,
+    user_metadata: Vec<u8>,
+    progress: &mut impl FnMut(OperationProgress) -> bool,
+) -> Result<(u64, u64), FileError> {
+    if !progress(OperationProgress {
+        bytes_processed: 0,
+        total_bytes: Some(expected_len),
+    }) {
+        return Err(FileError::Cancelled);
+    }
     let mut buffer = vec![0u8; chunk_size as usize];
     let mut chunk_count = 0u64;
     let mut total = 0u64;
@@ -677,6 +937,12 @@ fn encrypt_chunks(
         destination.write_all(&record.0.encode())?;
         destination.write_all(&record.1)?;
         chunk_count += 1;
+        if !progress(OperationProgress {
+            bytes_processed: total,
+            total_bytes: Some(expected_len),
+        }) {
+            return Err(FileError::Cancelled);
+        }
     }
     if total != expected_len {
         return Err(FileError::Io(io::Error::new(
@@ -702,6 +968,12 @@ fn encrypt_chunks(
     )?;
     destination.write_all(&record.0.encode())?;
     destination.write_all(&record.1)?;
+    if !progress(OperationProgress {
+        bytes_processed: total,
+        total_bytes: Some(expected_len),
+    }) {
+        return Err(FileError::Cancelled);
+    }
     Ok((chunk_count, total))
 }
 
@@ -755,7 +1027,17 @@ fn decrypt_file(
     output: &Path,
     unlock: Unlock<'_>,
 ) -> Result<OperationReport, FileError> {
-    let (mut destination, manifest) = decrypt_to_temp(input, output, unlock)?;
+    decrypt_file_with_progress(input, output, unlock, &mut |_| true)
+}
+
+fn decrypt_file_with_progress(
+    input: &Path,
+    output: &Path,
+    unlock: Unlock<'_>,
+    progress: &mut impl FnMut(OperationProgress) -> bool,
+) -> Result<OperationReport, FileError> {
+    let (mut destination, manifest) =
+        decrypt_to_temp_with_progress(input, output, unlock, progress)?;
     destination.publish(output, manifest.permission_bits)?;
     Ok(OperationReport {
         files: 1,
@@ -767,6 +1049,15 @@ fn decrypt_to_temp(
     input: &Path,
     staging_destination: &Path,
     unlock: Unlock<'_>,
+) -> Result<(TempOutput, Manifest), FileError> {
+    decrypt_to_temp_with_progress(input, staging_destination, unlock, &mut |_| true)
+}
+
+fn decrypt_to_temp_with_progress(
+    input: &Path,
+    staging_destination: &Path,
+    unlock: Unlock<'_>,
+    progress: &mut impl FnMut(OperationProgress) -> bool,
 ) -> Result<(TempOutput, Manifest), FileError> {
     let mut source = open_regular_file(input)?;
     if source.metadata()?.len() > MAX_CONTAINER_SIZE {
@@ -781,12 +1072,13 @@ fn decrypt_to_temp(
         NonceState::from_counter(0)?,
     )?;
     let mut destination = create_temp(staging_destination)?;
-    let manifest = decrypt_records(
+    let manifest = decrypt_records_with_progress(
         &mut source,
         destination.file_mut()?,
         &mut data_key,
         &header,
         &header_bytes,
+        progress,
     )?;
     Ok((destination, manifest))
 }
@@ -866,13 +1158,20 @@ fn verify_key_commitment(
     Ok(())
 }
 
-fn decrypt_records(
+fn decrypt_records_with_progress(
     source: &mut File,
     destination: &mut File,
     dek: &mut AeadKey,
     header: &Header,
     header_bytes: &[u8],
+    progress: &mut impl FnMut(OperationProgress) -> bool,
 ) -> Result<Manifest, FileError> {
+    if !progress(OperationProgress {
+        bytes_processed: 0,
+        total_bytes: None,
+    }) {
+        return Err(FileError::Cancelled);
+    }
     let mut expected_index = 0u64;
     let mut total = 0u64;
     let mut saw_short_chunk = false;
@@ -905,6 +1204,12 @@ fn decrypt_records(
             ensure_file_size(total)?;
             destination.write_all(&plaintext)?;
             expected_index += 1;
+            if !progress(OperationProgress {
+                bytes_processed: total,
+                total_bytes: None,
+            }) {
+                return Err(FileError::Cancelled);
+            }
             continue;
         }
 
@@ -922,6 +1227,12 @@ fn decrypt_records(
             return Err(FileError::IntegrityFailure);
         }
         validate_relative_path(&manifest.relative_path).map_err(|_| FileError::IntegrityFailure)?;
+        if !progress(OperationProgress {
+            bytes_processed: total,
+            total_bytes: Some(manifest.plaintext_len),
+        }) {
+            return Err(FileError::Cancelled);
+        }
         let mut trailing = [0u8; 1];
         loop {
             match source.read(&mut trailing) {
@@ -1249,10 +1560,7 @@ fn encrypt_folder(
     mut encrypt_one: impl FnMut(&Path, &Path, &str) -> Result<u64, FileError>,
 ) -> Result<OperationReport, FileError> {
     validate_options(options)?;
-    let metadata = fs::symlink_metadata(input_dir)?;
-    if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err(FileError::UnsafePath);
-    }
+    validate_folder_paths(input_dir, output_dir)?;
     let mut files = Vec::new();
     collect_files(input_dir, input_dir, 0, &mut files)?;
     if files.len() > MAX_FILES_PER_FOLDER {
@@ -1338,17 +1646,39 @@ fn path_to_canonical_string(path: &Path) -> Result<String, FileError> {
 }
 
 fn create_private_directory(path: &Path) -> Result<(), FileError> {
-    if let Ok(metadata) = fs::symlink_metadata(path) {
-        if metadata.file_type().is_symlink() || !metadata.is_dir() {
-            return Err(FileError::UnsafePath);
+    match fs::create_dir(path) {
+        Ok(()) => {}
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+            return Err(FileError::OutputExists)
         }
-        return Ok(());
+        Err(error) => return Err(FileError::Io(error)),
     }
-    fs::create_dir_all(path)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+fn validate_folder_paths(input_dir: &Path, output_dir: &Path) -> Result<(), FileError> {
+    let metadata = fs::symlink_metadata(input_dir)?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err(FileError::UnsafePath);
+    }
+    let input_root = fs::canonicalize(input_dir)?;
+    let output_parent = output_dir
+        .parent()
+        .filter(|value| !value.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let output_parent = fs::canonicalize(output_parent)?;
+    let output_name = output_dir
+        .file_name()
+        .filter(|name| *name != OsStr::new(".") && *name != OsStr::new(".."))
+        .ok_or(FileError::UnsafePath)?;
+    let output_root = output_parent.join(output_name);
+    if output_root.starts_with(&input_root) || input_root.starts_with(&output_root) {
+        return Err(FileError::UnsafePath);
     }
     Ok(())
 }
@@ -1358,10 +1688,7 @@ fn decrypt_folder(
     output_dir: &Path,
     unlock: Unlock<'_>,
 ) -> Result<OperationReport, FileError> {
-    let metadata = fs::symlink_metadata(input_dir)?;
-    if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err(FileError::UnsafePath);
-    }
+    validate_folder_paths(input_dir, output_dir)?;
     let mut containers = Vec::new();
     collect_containers(input_dir, 0, &mut containers)?;
     if containers.len() > MAX_CONTAINERS_PER_FOLDER {
@@ -1582,6 +1909,51 @@ mod tests {
         assert!(matches!(oversized, Err(FileError::InvalidInput)));
         assert!(!directory.path().join("encrypted").exists());
         assert!(!directory.path().join("clear").exists());
+    }
+
+    #[test]
+    fn progress_cancellation_discards_encryption_and_decryption_staging_files() {
+        let directory = TestDir::new();
+        let options = FileOptions {
+            chunk_size: MIN_CHUNK_SIZE,
+            ..FileOptions::default()
+        };
+        let input = directory.path().join("input.bin");
+        let encrypted = directory.path().join("input.agc");
+        let cancelled_encrypted = directory.path().join("cancelled.agc");
+        let cancelled_clear = directory.path().join("cancelled.bin");
+        fs::write(&input, vec![0x5a; MIN_CHUNK_SIZE as usize * 3]).unwrap();
+
+        let mut encryption_updates = 0;
+        let result = encrypt_file_with_password_with_progress(
+            &input,
+            &cancelled_encrypted,
+            b"progress test password",
+            &options,
+            |state| {
+                encryption_updates += 1;
+                state.bytes_processed < MIN_CHUNK_SIZE as u64
+            },
+        );
+        assert!(matches!(result, Err(FileError::Cancelled)));
+        assert!(!cancelled_encrypted.exists());
+        assert!(encryption_updates >= 2);
+
+        encrypt_file_with_password(&input, &encrypted, b"progress test password", &options)
+            .unwrap();
+        let mut decryption_updates = 0;
+        let result = decrypt_file_with_password_with_progress(
+            &encrypted,
+            &cancelled_clear,
+            b"progress test password",
+            |state| {
+                decryption_updates += 1;
+                state.bytes_processed < MIN_CHUNK_SIZE as u64
+            },
+        );
+        assert!(matches!(result, Err(FileError::Cancelled)));
+        assert!(!cancelled_clear.exists());
+        assert!(decryption_updates >= 2);
     }
 
     #[test]
@@ -1839,6 +2211,70 @@ mod tests {
             fs::read(output.join("sub/file.txt")).unwrap(),
             b"folder data"
         );
+        assert!(matches!(
+            encrypt_folder_with_password(&source, &encrypted, b"pw", &options),
+            Err(FileError::OutputExists)
+        ));
+        let nested = source.join("nested-output");
+        assert!(matches!(
+            encrypt_folder_with_password(&source, &nested, b"pw", &options),
+            Err(FileError::UnsafePath)
+        ));
+        assert!(!nested.exists());
+    }
+
+    #[test]
+    fn folder_cancellation_keeps_only_complete_individually_authenticated_files() {
+        let directory = TestDir::new();
+        let source = directory.path().join("source");
+        let encrypted = directory.path().join("encrypted");
+        let cancelled_encrypted = directory.path().join("cancelled-encrypted");
+        let cancelled_output = directory.path().join("cancelled-output");
+        fs::create_dir(&source).unwrap();
+        fs::write(source.join("a.txt"), b"first file").unwrap();
+        fs::write(source.join("b.txt"), b"second file").unwrap();
+        let options = FileOptions {
+            chunk_size: MIN_CHUNK_SIZE,
+            ..FileOptions::default()
+        };
+
+        let cancelled = encrypt_folder_with_password_with_progress(
+            &source,
+            &cancelled_encrypted,
+            b"folder progress password",
+            &options,
+            |state| state.files_completed < 1,
+        );
+        assert!(matches!(cancelled, Err(FileError::Cancelled)));
+        let partial_containers = fs::read_dir(&cancelled_encrypted)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect::<Vec<_>>();
+        assert_eq!(partial_containers.len(), 1);
+        let restored = directory.path().join("authenticated-partial.bin");
+        decrypt_file_with_password(
+            &partial_containers[0],
+            &restored,
+            b"folder progress password",
+        )
+        .unwrap();
+        assert_eq!(fs::read(restored).unwrap(), b"first file");
+
+        encrypt_folder_with_password(&source, &encrypted, b"folder progress password", &options)
+            .unwrap();
+        let cancelled = decrypt_folder_with_password_with_progress(
+            &encrypted,
+            &cancelled_output,
+            b"folder progress password",
+            |state| state.files_completed < 1,
+        );
+        assert!(matches!(cancelled, Err(FileError::Cancelled)));
+        let published_files = fs::read_dir(&cancelled_output)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_file())
+            .count();
+        assert_eq!(published_files, 1);
     }
 
     #[cfg(unix)]

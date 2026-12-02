@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 #define AEGIS_API_MAJOR 1
-#define AEGIS_API_MINOR 0
+#define AEGIS_API_MINOR 1
 #define AEGIS_MLKEM768_PUBLIC_KEY_LEN 1184
 #define AEGIS_MLKEM768_PRIVATE_KEY_LEN 2400
 #define AEGIS_X25519_KEY_LEN 32
@@ -28,8 +28,15 @@ typedef enum aegis_status {
     AEGIS_UNSUPPORTED_PROFILE = 6,
     AEGIS_CRYPTO_FAILURE = 7,
     AEGIS_PUBLICATION_DURABILITY_FAILURE = 8,
+    AEGIS_OPERATION_CANCELLED = 9,
     AEGIS_INTERNAL_FAILURE = 255
 } aegis_status;
+
+typedef uint8_t (*aegis_progress_callback)(
+    uint64_t bytes_processed, uint64_t total_bytes, void *context);
+typedef uint8_t (*aegis_folder_progress_callback)(
+    uint64_t files_completed, uint64_t files_total,
+    uint64_t bytes_processed, uint64_t total_bytes, void *context);
 
 /* Version is returned as (major << 16) | minor. */
 uint32_t aegis_api_version(void);
@@ -50,6 +57,36 @@ int32_t aegis_decrypt_file_password(
     const uint8_t *input, size_t input_len,
     const uint8_t *output, size_t output_len,
     const uint8_t *password, size_t password_len);
+
+int32_t aegis_encrypt_file_password_with_progress(
+    const uint8_t *input, size_t input_len,
+    const uint8_t *output, size_t output_len,
+    const uint8_t *password, size_t password_len,
+    uint32_t chunk_size, aegis_progress_callback progress, void *context);
+
+int32_t aegis_decrypt_file_password_with_progress(
+    const uint8_t *input, size_t input_len,
+    const uint8_t *output, size_t output_len,
+    const uint8_t *password, size_t password_len,
+    aegis_progress_callback progress, void *context);
+
+/*
+ * Folder operations keep each container/file atomic. If cancelled or a later
+ * file fails, already completed outputs remain; the folder is incomplete.
+ * The callback returns nonzero to continue. total_bytes is UINT64_MAX until
+ * all files complete.
+ */
+int32_t aegis_encrypt_folder_password_with_progress(
+    const uint8_t *input, size_t input_len,
+    const uint8_t *output, size_t output_len,
+    const uint8_t *password, size_t password_len,
+    uint32_t chunk_size, aegis_folder_progress_callback progress, void *context);
+
+int32_t aegis_decrypt_folder_password_with_progress(
+    const uint8_t *input, size_t input_len,
+    const uint8_t *output, size_t output_len,
+    const uint8_t *password, size_t password_len,
+    aegis_folder_progress_callback progress, void *context);
 
 int32_t aegis_encrypt_file_recipient(
     const uint8_t *input, size_t input_len,
