@@ -123,6 +123,13 @@ pub fn x25519_generate(mut rng: impl CryptoRngCore) -> X25519KeyPair {
     }
 }
 
+/// Derives the X25519 public key for an encoded private key.
+#[must_use]
+pub fn x25519_public_from_private(private_key: &[u8; X25519_KEY_LEN]) -> [u8; X25519_KEY_LEN] {
+    let private_key = StaticSecret::from(*private_key);
+    *PublicKey::from(&private_key).as_bytes()
+}
+
 /// Computes the X25519 shared secret, rejecting non-contributory inputs.
 pub fn x25519_shared_secret(
     private_key: &[u8; X25519_KEY_LEN],
@@ -219,6 +226,16 @@ mod tests {
         assert_eq!(
             hex::encode(&shared[..]),
             "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+        );
+    }
+
+    #[test]
+    fn x25519_public_key_derives_from_private_key() {
+        let mut rng = rand_core::OsRng;
+        let keypair = x25519_generate(&mut rng);
+        assert_eq!(
+            x25519_public_from_private(keypair.private_key()),
+            *keypair.public_key()
         );
     }
 }

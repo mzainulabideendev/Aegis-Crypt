@@ -84,12 +84,16 @@ pub(crate) fn decode_chunk(bytes: &[u8]) -> Result<ChunkHeader, StreamError> {
     } else {
         Some(total_raw)
     };
+    let final_chunk = flags & FLAG_FINAL != 0;
+    if bytes.len() == CHUNK_HEADER_LEN && !final_chunk {
+        return Err(StreamError::InvalidChunk);
+    }
     Ok(ChunkHeader {
         stream_id,
         index,
         offset,
         total_len,
-        final_chunk: flags & FLAG_FINAL != 0,
+        final_chunk,
         data_offset: CHUNK_HEADER_LEN,
     })
 }
@@ -130,6 +134,15 @@ mod tests {
         );
         let mut encoded = encode_chunk(&[0u8; 16], 0, 0, Some(0), true, b"");
         encoded[9] = 0x80;
+        assert_eq!(
+            decode_chunk(&encoded).unwrap_err(),
+            StreamError::InvalidChunk
+        );
+    }
+
+    #[test]
+    fn empty_nonfinal_chunk_is_invalid() {
+        let encoded = encode_chunk(&[0u8; 16], 0, 0, Some(1), false, &[]);
         assert_eq!(
             decode_chunk(&encoded).unwrap_err(),
             StreamError::InvalidChunk

@@ -22,6 +22,8 @@ pub enum MessageError {
     AuthenticationFailed,
     /// The peer identity did not match the configured trust anchor.
     TrustFailure,
+    /// Supplied private and public identity keys do not form a key pair.
+    IdentityMismatch,
     /// A frame belongs to a different session.
     WrongSession,
     /// A message arrived out of order, was replayed, or had a bad sequence.
@@ -30,6 +32,8 @@ pub enum MessageError {
     MessageExpired,
     /// The session exceeded its age or message budget.
     SessionExpired,
+    /// The configured per-key message or byte budget requires rotation.
+    RekeyRequired,
     /// The session was explicitly closed.
     SessionClosed,
     /// A length or count exceeded a documented limit.
@@ -50,10 +54,12 @@ impl fmt::Display for MessageError {
             Self::HandshakeFailed => "handshake failed",
             Self::AuthenticationFailed => "authentication failed",
             Self::TrustFailure => "peer identity is not trusted",
+            Self::IdentityMismatch => "identity key pair is inconsistent",
             Self::WrongSession => "frame belongs to a different session",
             Self::SequenceMismatch => "message sequence is not what was expected",
             Self::MessageExpired => "message timestamp is outside the accepted window",
             Self::SessionExpired => "session expired",
+            Self::RekeyRequired => "key rotation is required before another message",
             Self::SessionClosed => "session is closed",
             Self::ResourceLimit => "resource limit exceeded",
             Self::Randomness => "operating-system randomness unavailable",

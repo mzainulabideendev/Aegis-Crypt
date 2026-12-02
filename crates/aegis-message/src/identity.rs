@@ -7,7 +7,10 @@
 
 use core::fmt;
 
-use aegis_primitives::hash::{hash, HashAlgorithm};
+use aegis_primitives::{
+    hash::{hash, HashAlgorithm},
+    kem::x25519_public_from_private,
+};
 use zeroize::Zeroizing;
 
 use crate::error::MessageError;
@@ -110,12 +113,18 @@ impl Identity {
 
     /// Builds an identity from exact key bytes.
     ///
-    /// The caller is responsible for supplying a matching pair. A mismatched
-    /// pair cannot complete a handshake, but it is not validated here because
-    /// doing so would require an extra public-key derivation.
+    /// The public key is derived from the supplied private key and compared
+    /// with the supplied public key before the identity is accepted.
     pub fn from_parts(private: &[u8], public: &[u8]) -> Result<Self, MessageError> {
         if private.len() != IDENTITY_PUBLIC_KEY_LEN || public.len() != IDENTITY_PUBLIC_KEY_LEN {
             return Err(MessageError::UnsupportedProtocol);
+        }
+        let private_array: &[u8; IDENTITY_PUBLIC_KEY_LEN] = private
+            .try_into()
+            .map_err(|_| MessageError::UnsupportedProtocol)?;
+        let derived_public = x25519_public_from_private(private_array);
+        if !aegis_core::secret::constant_time_eq(&derived_public, public) {
+            return Err(MessageError::IdentityMismatch);
         }
         let mut public_bytes = [0u8; IDENTITY_PUBLIC_KEY_LEN];
         public_bytes.copy_from_slice(public);

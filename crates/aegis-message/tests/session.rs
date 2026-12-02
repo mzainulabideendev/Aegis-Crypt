@@ -28,12 +28,27 @@ fn config(identity: &Identity, peer: IdentityPublicKey, limits: SessionLimits) -
 
 /// Drives a full XX handshake and returns both established sessions.
 fn establish_with_limits(limits: SessionLimits) -> (Session, Session) {
+    establish_with_asymmetric_limits(limits, limits)
+}
+
+fn establish_with_asymmetric_limits(
+    initiator_limits: SessionLimits,
+    responder_limits: SessionLimits,
+) -> (Session, Session) {
     let initiator_id = Identity::generate().unwrap();
     let responder_id = Identity::generate().unwrap();
-    let mut initiator =
-        Handshake::start_initiator(config(&initiator_id, responder_id.public(), limits)).unwrap();
-    let mut responder =
-        Handshake::start_responder(config(&responder_id, initiator_id.public(), limits)).unwrap();
+    let mut initiator = Handshake::start_initiator(config(
+        &initiator_id,
+        responder_id.public(),
+        initiator_limits,
+    ))
+    .unwrap();
+    let mut responder = Handshake::start_responder(config(
+        &responder_id,
+        initiator_id.public(),
+        responder_limits,
+    ))
+    .unwrap();
 
     let msg1 = initiator.write_message().unwrap();
     responder.read_message(&msg1).unwrap();
@@ -157,6 +172,17 @@ fn wrong_pinned_identity_fails_the_handshake() {
 }
 
 #[test]
+fn identity_rejects_mismatched_private_and_public_keys() {
+    let mut rng = rand_core::OsRng;
+    let first = aegis_primitives::kem::x25519_generate(&mut rng);
+    let second = aegis_primitives::kem::x25519_generate(&mut rng);
+    assert_eq!(
+        Identity::from_parts(first.private_key(), second.public_key()).unwrap_err(),
+        MessageError::IdentityMismatch
+    );
+}
+
+#[test]
 fn unverified_peer_is_reported_as_unauthenticated() {
     let initiator_id = Identity::generate().unwrap();
     let responder_id = Identity::generate().unwrap();
@@ -228,6 +254,23 @@ fn session_expiry_blocks_send_and_receive() {
 }
 
 #[test]
+fn session_clock_rollback_fails_closed() {
+    let (mut alice, mut bob) = establish();
+    assert_eq!(
+        alice
+            .send_data(b"", b"before session creation", NOW - 1)
+            .unwrap_err(),
+        MessageError::SessionExpired
+    );
+    let frame = alice.send_data(b"", b"valid", NOW).unwrap();
+    assert_eq!(
+        bob.receive(&frame, NOW - 1).unwrap_err(),
+        MessageError::SessionExpired
+    );
+    assert_eq!(bob.receive(&frame, NOW).unwrap().payload(), b"valid");
+}
+
+#[test]
 fn explicit_key_rotation_advances_epochs() {
     let (mut alice, mut bob) = establish();
     let pre = alice.send_data(b"", b"before-rotation", NOW).unwrap();
@@ -243,6 +286,59 @@ fn explicit_key_rotation_advances_epochs() {
     let message = bob.receive(&post, NOW).unwrap();
     assert_eq!(message.epoch(), 1);
     assert_eq!(message.payload(), b"after-rotation");
+}
+
+#[test]
+fn configured_rekey_budget_is_enforced_in_both_directions() {
+    let limits = SessionLimits {
+        max_messages: 20,
+        rekey_after_messages: 1,
+        ..SessionLimits::default()
+    }
+    .validate()
+    .unwrap();
+    let (mut alice, mut bob) = establish_with_limits(limits);
+    let first = alice.send_data(b"", b"before", NOW).unwrap();
+    assert_eq!(bob.receive(&first, NOW).unwrap().payload(), b"before");
+    assert!(alice.should_rotate());
+    assert_eq!(
+        alice.send_data(b"", b"must wait", NOW).unwrap_err(),
+        MessageError::RekeyRequired
+    );
+
+    let rekey = alice.rotate_send_key(NOW).unwrap();
+    assert_eq!(bob.receive(&rekey, NOW).unwrap().kind(), MessageKind::Rekey);
+    assert_eq!(alice.send_epoch(), 1);
+    assert_eq!(bob.receive_epoch(), 1);
+    let after = alice.send_data(b"", b"after", NOW).unwrap();
+    assert_eq!(bob.receive(&after, NOW).unwrap().payload(), b"after");
+}
+
+#[test]
+fn receiver_rejects_messages_after_its_rekey_budget() {
+    let sender_limits = SessionLimits {
+        max_messages: 20,
+        rekey_after_messages: 10,
+        ..SessionLimits::default()
+    }
+    .validate()
+    .unwrap();
+    let receiver_limits = SessionLimits {
+        max_messages: 20,
+        rekey_after_messages: 1,
+        ..SessionLimits::default()
+    }
+    .validate()
+    .unwrap();
+    let (mut alice, mut bob) = establish_with_asymmetric_limits(sender_limits, receiver_limits);
+    let first = alice.send_data(b"", b"one", NOW).unwrap();
+    assert_eq!(bob.receive(&first, NOW).unwrap().payload(), b"one");
+    let second = alice.send_data(b"", b"two", NOW).unwrap();
+    assert_eq!(
+        bob.receive(&second, NOW).unwrap_err(),
+        MessageError::RekeyRequired
+    );
+    assert!(bob.is_closed());
 }
 
 #[test]
@@ -303,4 +399,49 @@ fn psk_handshake_roundtrip() {
     let mut responder = responder.finish(NOW).unwrap();
     let frame = initiator.send_data(b"", b"psk ok", NOW).unwrap();
     assert_eq!(responder.receive(&frame, NOW).unwrap().payload(), b"psk ok");
+}
+
+#[test]
+fn mismatched_application_context_fails_handshake() {
+    let initiator_id = Identity::generate().unwrap();
+    let responder_id = Identity::generate().unwrap();
+    let mut initiator = Handshake::start_initiator(
+        SessionConfig::new(initiator_id, PeerTrust::Pinned(responder_id.public()))
+            .with_context(b"application-A".to_vec())
+            .unwrap(),
+    )
+    .unwrap();
+    let mut responder = Handshake::start_responder(
+        SessionConfig::new(responder_id, PeerTrust::Unverified)
+            .with_context(b"application-B".to_vec())
+            .unwrap(),
+    )
+    .unwrap();
+
+    let msg1 = initiator.write_message().unwrap();
+    responder.read_message(&msg1).unwrap();
+    let msg2 = responder.write_message().unwrap();
+    assert_eq!(
+        initiator.read_message(&msg2).unwrap_err(),
+        MessageError::AuthenticationFailed
+    );
+}
+
+#[test]
+fn psk_and_non_psk_profiles_do_not_downgrade() {
+    use aegis_message::PresharedKey;
+
+    let initiator_id = Identity::generate().unwrap();
+    let responder_id = Identity::generate().unwrap();
+    let mut initiator = Handshake::start_initiator(
+        SessionConfig::new(initiator_id, PeerTrust::Pinned(responder_id.public()))
+            .with_psk(PresharedKey::generate().unwrap()),
+    )
+    .unwrap();
+    let mut responder =
+        Handshake::start_responder(SessionConfig::new(responder_id, PeerTrust::Unverified))
+            .unwrap();
+
+    let msg1 = initiator.write_message().unwrap();
+    assert!(responder.read_message(&msg1).is_err());
 }

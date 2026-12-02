@@ -70,7 +70,9 @@ this document.
   defense in depth; it does not replace pinning the peer's static key.
 
 Identity private keys are held in zeroizing memory and redacted from `Debug`.
-They are generated with the operating-system CSPRNG.
+They are generated with the operating-system CSPRNG. Imported identity key
+pairs are validated by deriving the X25519 public key from the private key and
+comparing it to the supplied public key.
 
 ## 4. Handshake
 
@@ -117,13 +119,14 @@ Every message is a Noise transport ciphertext wrapped in an outer frame:
 |---|---|---|
 | magic | 8 | `AEGMSG1\0` |
 | version | 1 | wire version `1` |
-| kind | 1 | `1` data, `2` rekey, `3` close, `4` ping |
 | session_id | 16 | routing hint |
 | length | 2 | ciphertext length |
 | ciphertext | `length` | Noise-encrypted inner message |
 
-The outer `kind` and `session_id` are **not** trusted on their own. The receiver
-requires them to match the authenticated inner message and local session state.
+The outer frame intentionally has no unauthenticated message kind. The outer
+`session_id` is an untrusted routing hint; it is checked against the local
+session before decryption and is also repeated in the authenticated inner
+record.
 
 The inner plaintext is:
 
@@ -131,7 +134,7 @@ The inner plaintext is:
 |---|---|---|
 | magic | 8 | `AEGIN1\0\0` |
 | version | 1 | wire version `1` |
-| kind | 1 | mirrors the outer kind |
+| kind | 1 | `1` data, `2` rekey, `3` close, `4` ping |
 | session_id | 16 | mirrors the outer session id |
 | sequence | 8 | sender's per-session sequence, big-endian |
 | sent_at | 8 | sender's Unix time in seconds, big-endian |
@@ -160,16 +163,25 @@ confidentiality- and integrity-protected.
 ### 5.2 Expiry and rotation
 
 - A session has an absolute `expires_at` computed from caller-supplied
-  `now_secs` at handshake completion. Send and receive both fail once expired.
+  `now_secs` at handshake completion. Send and receive both fail once expired;
+  callers must provide a trusted wall clock and a rollback before session
+  creation is rejected.
 - Optional per-message age and clock-skew checks bound stale `sent_at` values.
 - `SessionLimits` also bounds total messages, message size, rekey intervals, and
   rekey byte budgets.
+- Limits are local policy and are not negotiated. Each peer enforces its own
+  receive-side rekey budget, so deployments must configure compatible limits;
+  a lower receive threshold can close a session before the sender rotates.
 - Rotation is explicit and per direction. `rotate_send_key` sends an
   authenticated `rekey` control message and then rotates the outgoing key. The
   peer rotates its matching inbound key on receipt, and exposes the epoch.
   A two-way rotation is one call at each endpoint.
-- `should_rotate()` reports when a caller's configured message or byte budget is
-  reached. Exceeding the absolute `max_messages` limit fails closed.
+- `should_rotate()` reports when a caller's configured message or byte budget
+  has been reached. Further application data is rejected with
+  `RekeyRequired` until the sender rotates; the receiver closes a session if a
+  peer continues ordinary messages beyond its configured per-key budget.
+  Authenticated close is still allowed. Exceeding the absolute `max_messages`
+  limit fails closed.
 
 ### 5.3 Close
 
@@ -214,13 +226,19 @@ application must decide whether the resumed prefix is trustworthy. The stream
 layer detects gaps and truncation; it does not attest to bytes received in a
 previous session.
 
+Use `send_chunk` for bounded-memory incremental transfer. `send_all` is only a
+convenience API: it buffers the complete set of encrypted frames in memory.
+The streaming crate produces transport frames; callers remain responsible for
+persisting authenticated received chunks safely and atomically if they form a
+file.
+
 ## 7. Versioning and downgrade
 
 - The wire version (`1`) appears in every handshake and message frame and in the
   inner record.
 - The prologue includes the version and is bound into the Noise handshake hash.
-- Unknown versions fail with `UnsupportedVersion`; unknown kinds, flags, or
-  trailing bytes fail with `InvalidFrame`.
+- Unknown versions fail with `UnsupportedVersion`; unknown kinds, reserved
+  flags, or trailing bytes fail with `InvalidFrame`.
 - There is no negotiation that can select a weaker version. A future version
   must be a new explicit profile with its own identifier; a peer that does not
   support it fails closed.
@@ -285,6 +303,7 @@ See `crates/aegis-message/tests/session.rs` and
 - wrong pinned identity (`TrustFailure`);
 - tampered ciphertext and truncated frames;
 - replay and reordering rejection;
+- sender- and receiver-side rekey-budget enforcement;
 - session expiry on send and receive;
 - explicit rotation and epoch advancement;
 - cross-session frame rejection and close handling;
@@ -292,6 +311,8 @@ See `crates/aegis-message/tests/session.rs` and
 - multi-chunk, empty, and live (unknown-length) transfers;
 - duplicate and out-of-order chunks, truncation, wrong stream, length
   mismatch, oversized chunks, and interrupted-transfer resume.
+- interrupted-transfer recovery over a newly established session;
+- rejection of empty non-final chunks.
 
 Manual review, fuzzing of the parsers, interoperability vectors, and independent
 cryptographic review remain outstanding.

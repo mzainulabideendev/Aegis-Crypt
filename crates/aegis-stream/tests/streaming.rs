@@ -47,7 +47,8 @@ fn multi_chunk_transfer_roundtrips_in_order() {
         .map(|index| (index % 251) as u8)
         .collect();
     let mut sender = StreamSender::new(Some(payload.len() as u64)).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64));
+    let mut receiver =
+        StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64)).unwrap();
 
     let frames = sender
         .send_all(&mut alice, &payload, DEFAULT_CHUNK_SIZE, NOW)
@@ -70,7 +71,7 @@ fn multi_chunk_transfer_roundtrips_in_order() {
 fn empty_transfer_is_a_single_final_chunk() {
     let (mut alice, mut bob) = establish();
     let mut sender = StreamSender::new(Some(0)).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(0));
+    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(0)).unwrap();
 
     let frames = sender
         .send_all(&mut alice, &[], DEFAULT_CHUNK_SIZE, NOW)
@@ -87,7 +88,8 @@ fn duplicate_and_out_of_order_chunks_are_rejected() {
     let (mut alice, mut bob) = establish();
     let payload = vec![7u8; DEFAULT_CHUNK_SIZE + 10];
     let mut sender = StreamSender::new(Some(payload.len() as u64)).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64));
+    let mut receiver =
+        StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64)).unwrap();
     let frames = sender
         .send_all(&mut alice, &payload, DEFAULT_CHUNK_SIZE, NOW)
         .unwrap();
@@ -114,7 +116,8 @@ fn truncated_transfer_is_detected() {
     let (mut alice, mut bob) = establish();
     let payload = [3u8; 64];
     let mut sender = StreamSender::new(Some(payload.len() as u64)).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64));
+    let mut receiver =
+        StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64)).unwrap();
 
     let frame = sender
         .send_chunk(&mut alice, &payload[..32], false, NOW)
@@ -136,13 +139,14 @@ fn wrong_stream_and_length_mismatch_are_rejected() {
     let frame = sender.send_chunk(&mut alice, &payload, true, NOW).unwrap();
     let message = deliver(&mut bob, &frame);
 
-    let mut wrong_stream = StreamReceiver::new([0xAB; 16], None);
+    let mut wrong_stream = StreamReceiver::new([0xAB; 16], None).unwrap();
     assert_eq!(
         wrong_stream.accept(&message).unwrap_err(),
         StreamError::WrongStream
     );
 
-    let mut wrong_length = StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64 + 1));
+    let mut wrong_length =
+        StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64 + 1)).unwrap();
     assert_eq!(
         wrong_length.accept(&message).unwrap_err(),
         StreamError::LengthMismatch
@@ -154,7 +158,7 @@ fn wrong_stream_and_length_mismatch_are_rejected() {
         .send_chunk(&mut alice, b"x", false, NOW)
         .unwrap();
     let message = deliver(&mut bob, &frame);
-    let mut known = StreamReceiver::new(*unknown_sender.stream_id(), Some(2));
+    let mut known = StreamReceiver::new(*unknown_sender.stream_id(), Some(2)).unwrap();
     assert_eq!(
         known.accept(&message).unwrap_err(),
         StreamError::LengthMismatch
@@ -184,7 +188,8 @@ fn interrupted_transfer_resumes_at_the_receiver_position() {
     let (mut alice, mut bob) = establish();
     let payload: Vec<u8> = (0..200u16).map(|value| value as u8).collect();
     let sender = StreamSender::new(Some(payload.len() as u64)).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64));
+    let mut receiver =
+        StreamReceiver::new(*sender.stream_id(), Some(payload.len() as u64)).unwrap();
 
     let mut received = Vec::new();
     let mut interrupted_sender = sender;
@@ -198,6 +203,12 @@ fn interrupted_transfer_resumes_at_the_receiver_position() {
     }
     assert_eq!(received, payload[..100]);
     assert!(!interrupted_sender.is_finished());
+    drop(alice);
+    drop(bob);
+
+    // Continue over a newly authenticated session; the receiver's progress
+    // checkpoint is application state and is not reset with the transport.
+    let (mut alice, mut bob) = establish();
     let mut resumed_sender = StreamSender::resume(
         stream_id,
         receiver.next_index(),
@@ -220,7 +231,7 @@ fn interrupted_transfer_resumes_at_the_receiver_position() {
 fn live_stream_with_unknown_total_uses_final_flag() {
     let (mut alice, mut bob) = establish();
     let mut sender = StreamSender::new(None).unwrap();
-    let mut receiver = StreamReceiver::new(*sender.stream_id(), None);
+    let mut receiver = StreamReceiver::new(*sender.stream_id(), None).unwrap();
 
     for (index, chunk) in [b"part-a".as_slice(), b"part-b".as_slice()]
         .into_iter()
@@ -248,6 +259,38 @@ fn oversized_chunk_is_rejected_locally() {
             .unwrap_err(),
         StreamError::ResourceLimit
     );
+}
+
+#[test]
+fn empty_nonfinal_chunks_are_rejected_without_advancing_sender() {
+    let (mut alice, _bob) = establish();
+    let mut sender = StreamSender::new(Some(10)).unwrap();
+    assert_eq!(
+        sender.send_chunk(&mut alice, &[], false, NOW).unwrap_err(),
+        StreamError::InvalidChunk
+    );
+    assert_eq!(sender.next_index(), 0);
+    assert_eq!(sender.next_offset(), 0);
+}
+
+#[test]
+fn resume_checkpoints_reject_unrepresentable_lengths_and_offsets() {
+    assert!(matches!(
+        StreamSender::new(Some(u64::MAX)),
+        Err(StreamError::ResourceLimit)
+    ));
+    assert!(matches!(
+        StreamSender::resume([1; 16], 4, 11, Some(10)),
+        Err(StreamError::LengthMismatch)
+    ));
+    assert!(matches!(
+        StreamReceiver::resume([1; 16], 4, 11, Some(10)),
+        Err(StreamError::LengthMismatch)
+    ));
+    assert!(matches!(
+        StreamReceiver::new([1; 16], Some(u64::MAX)),
+        Err(StreamError::ResourceLimit)
+    ));
 }
 
 #[test]

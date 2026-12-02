@@ -116,6 +116,8 @@ pub struct Session {
     receive_bytes: u64,
     send_since_rekey: u64,
     bytes_since_rekey: u64,
+    receive_since_rekey: u64,
+    receive_bytes_since_rekey: u64,
     send_epoch: u32,
     receive_epoch: u32,
     limits: SessionLimits,
@@ -154,6 +156,8 @@ impl Session {
             receive_bytes: 0,
             send_since_rekey: 0,
             bytes_since_rekey: 0,
+            receive_since_rekey: 0,
+            receive_bytes_since_rekey: 0,
             send_epoch: 0,
             receive_epoch: 0,
             limits,
@@ -286,12 +290,13 @@ impl Session {
     /// message. Each direction rotates independently; a two-way rotation needs
     /// one call at each endpoint.
     pub fn rotate_send_key(&mut self, now_secs: u64) -> Result<Vec<u8>, MessageError> {
-        let frame = self.send_inner(MessageKind::Rekey, &[], &[], now_secs)?;
-        self.transport.rekey_outgoing();
-        self.send_epoch = self
+        let next_epoch = self
             .send_epoch
             .checked_add(1)
             .ok_or(MessageError::ResourceLimit)?;
+        let frame = self.send_inner(MessageKind::Rekey, &[], &[], now_secs)?;
+        self.transport.rekey_outgoing();
+        self.send_epoch = next_epoch;
         self.send_since_rekey = 0;
         self.bytes_since_rekey = 0;
         Ok(frame)
@@ -320,7 +325,10 @@ impl Session {
         if outer.session_id != self.session_id {
             return Err(MessageError::WrongSession);
         }
-        if now_secs >= self.expires_at || self.receive_count >= self.limits.max_messages {
+        if now_secs < self.created_at
+            || now_secs >= self.expires_at
+            || self.receive_count >= self.limits.max_messages
+        {
             return Err(MessageError::SessionExpired);
         }
         if outer.ciphertext.len() > MAX_APPLICATION_PAYLOAD + MAX_METADATA_LEN + 128 {
@@ -342,29 +350,58 @@ impl Session {
                 return Err(error);
             }
         };
-        self.validate_inner(outer.kind, &inner, now_secs)?;
-        self.receive_sequence = self
-            .receive_sequence
-            .checked_add(1)
-            .ok_or(MessageError::SessionExpired)?;
-        self.receive_count = self
-            .receive_count
-            .checked_add(1)
-            .ok_or(MessageError::SessionExpired)?;
-        self.receive_bytes = self
+        self.validate_inner(&inner, now_secs)?;
+        if (self.receive_since_rekey >= self.limits.rekey_after_messages
+            || self.receive_bytes_since_rekey >= self.limits.rekey_after_bytes)
+            && !matches!(inner.kind, MessageKind::Rekey | MessageKind::Close)
+        {
+            self.closed = true;
+            return Err(MessageError::RekeyRequired);
+        }
+        let next_sequence = self.receive_sequence.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_count = self.receive_count.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_bytes = self
             .receive_bytes
             .checked_add(inner.payload.len() as u64)
-            .ok_or(MessageError::SessionExpired)?;
+            .ok_or_else(|| {
+                self.closed = true;
+                MessageError::SessionExpired
+            })?;
+        let next_since_rekey = self.receive_since_rekey.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_bytes_since_rekey = self
+            .receive_bytes_since_rekey
+            .checked_add(inner.payload.len() as u64)
+            .ok_or_else(|| {
+                self.closed = true;
+                MessageError::SessionExpired
+            })?;
         let epoch = if inner.kind == MessageKind::Rekey {
+            let next_epoch = self.receive_epoch.checked_add(1).ok_or_else(|| {
+                self.closed = true;
+                MessageError::SessionExpired
+            })?;
             self.transport.rekey_incoming();
-            self.receive_epoch = self
-                .receive_epoch
-                .checked_add(1)
-                .ok_or(MessageError::SessionExpired)?;
+            self.receive_epoch = next_epoch;
+            self.receive_since_rekey = 0;
+            self.receive_bytes_since_rekey = 0;
             self.receive_epoch
         } else {
+            self.receive_since_rekey = next_since_rekey;
+            self.receive_bytes_since_rekey = next_bytes_since_rekey;
             self.receive_epoch
         };
+        self.receive_sequence = next_sequence;
+        self.receive_count = next_count;
+        self.receive_bytes = next_bytes;
         if inner.kind == MessageKind::Close {
             self.closed = true;
         }
@@ -389,12 +426,50 @@ impl Session {
         if self.closed {
             return Err(MessageError::SessionClosed);
         }
-        if now_secs >= self.expires_at || self.send_count >= self.limits.max_messages {
+        if now_secs < self.created_at
+            || now_secs >= self.expires_at
+            || self.send_count >= self.limits.max_messages
+        {
             return Err(MessageError::SessionExpired);
         }
         if metadata.len() > MAX_METADATA_LEN || payload.len() > self.limits.max_message_len {
             return Err(MessageError::ResourceLimit);
         }
+        if self.should_rotate() && !matches!(kind, MessageKind::Rekey | MessageKind::Close) {
+            return Err(MessageError::RekeyRequired);
+        }
+        if (matches!(kind, MessageKind::Rekey | MessageKind::Close)
+            && (!metadata.is_empty() || !payload.is_empty()))
+            || (kind == MessageKind::Ping && !payload.is_empty())
+        {
+            return Err(MessageError::InvalidState);
+        }
+        let next_sequence = self.send_sequence.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_count = self.send_count.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_bytes = self
+            .send_bytes
+            .checked_add(payload.len() as u64)
+            .ok_or_else(|| {
+                self.closed = true;
+                MessageError::SessionExpired
+            })?;
+        let next_since_rekey = self.send_since_rekey.checked_add(1).ok_or_else(|| {
+            self.closed = true;
+            MessageError::SessionExpired
+        })?;
+        let next_bytes_since_rekey = self
+            .bytes_since_rekey
+            .checked_add(payload.len() as u64)
+            .ok_or_else(|| {
+                self.closed = true;
+                MessageError::SessionExpired
+            })?;
         let message_id: [u8; 16] = random_array()?;
         let inner = encode_inner(
             kind,
@@ -406,51 +481,44 @@ impl Session {
             payload,
         )?;
         let mut ciphertext = vec![0u8; inner.len() + 16];
-        let written = self
-            .transport
-            .write_message(&inner, &mut ciphertext)
-            .map_err(|_| MessageError::Internal)?;
+        let written = match self.transport.write_message(&inner, &mut ciphertext) {
+            Ok(written) => written,
+            Err(_) => {
+                self.closed = true;
+                return Err(MessageError::Internal);
+            }
+        };
         ciphertext.truncate(written);
-        let frame = encode_message(kind, &self.session_id, &ciphertext)?;
-        self.send_sequence = self
-            .send_sequence
-            .checked_add(1)
-            .ok_or(MessageError::SessionExpired)?;
-        self.send_count = self
-            .send_count
-            .checked_add(1)
-            .ok_or(MessageError::SessionExpired)?;
-        self.send_bytes = self
-            .send_bytes
-            .checked_add(payload.len() as u64)
-            .ok_or(MessageError::SessionExpired)?;
-        self.send_since_rekey = self
-            .send_since_rekey
-            .checked_add(1)
-            .ok_or(MessageError::SessionExpired)?;
-        self.bytes_since_rekey = self
-            .bytes_since_rekey
-            .checked_add(payload.len() as u64)
-            .ok_or(MessageError::SessionExpired)?;
+        let frame = match encode_message(&self.session_id, &ciphertext) {
+            Ok(frame) => frame,
+            Err(error) => {
+                self.closed = true;
+                return Err(error);
+            }
+        };
+        self.send_sequence = next_sequence;
+        self.send_count = next_count;
+        self.send_bytes = next_bytes;
+        self.send_since_rekey = next_since_rekey;
+        self.bytes_since_rekey = next_bytes_since_rekey;
         Ok(frame)
     }
 
-    fn validate_inner(
-        &mut self,
-        outer_kind: MessageKind,
-        inner: &InnerMessage,
-        now_secs: u64,
-    ) -> Result<(), MessageError> {
-        if inner.kind != outer_kind
-            || inner.session_id != self.session_id
-            || inner.sequence != self.receive_sequence
+    fn validate_inner(&mut self, inner: &InnerMessage, now_secs: u64) -> Result<(), MessageError> {
+        if inner.session_id != self.session_id {
+            self.closed = true;
+            return Err(MessageError::InvalidFrame);
+        }
+        if inner.sequence != self.receive_sequence {
+            self.closed = true;
+            return Err(MessageError::SequenceMismatch);
+        }
+        if matches!(inner.kind, MessageKind::Rekey | MessageKind::Close)
+            && (!inner.metadata.is_empty() || !inner.payload.is_empty())
+            || inner.kind == MessageKind::Ping && !inner.payload.is_empty()
         {
             self.closed = true;
-            return Err(if inner.sequence != self.receive_sequence {
-                MessageError::SequenceMismatch
-            } else {
-                MessageError::InvalidFrame
-            });
+            return Err(MessageError::InvalidFrame);
         }
         let latest = now_secs.saturating_add(self.limits.max_clock_skew_secs);
         if inner.sent_at > latest {

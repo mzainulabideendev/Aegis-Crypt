@@ -12,3 +12,6 @@ aegis-core.workspace = true
 aegis-primitives.workspace = true
 snow.workspace = true
 zeroize.workspace = true
+
+[dev-dependencies]
+rand_core.workspace = true

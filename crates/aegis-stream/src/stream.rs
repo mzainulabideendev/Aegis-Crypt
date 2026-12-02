@@ -45,7 +45,7 @@ impl StreamSender {
     pub fn new(total_len: Option<u64>) -> Result<Self, StreamError> {
         let stream_id = random_array::<16>()
             .map_err(|_| StreamError::Message(aegis_message::MessageError::Randomness))?;
-        Ok(Self::with_id(stream_id, 0, 0, total_len))
+        Self::with_id(stream_id, 0, 0, total_len)
     }
 
     /// Creates a fresh sender with a caller-supplied stream identifier.
@@ -54,14 +54,15 @@ impl StreamSender {
         next_index: u64,
         offset: u64,
         total_len: Option<u64>,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, StreamError> {
+        validate_checkpoint(next_index, offset, total_len)?;
+        Ok(Self {
             stream_id,
             next_index,
             offset,
             total_len,
             finished: false,
-        }
+        })
     }
 
     /// Resumes an interrupted transfer at the receiver's next expected position.
@@ -71,10 +72,7 @@ impl StreamSender {
         next_offset: u64,
         total_len: Option<u64>,
     ) -> Result<Self, StreamError> {
-        if total_len.is_some_and(|total| next_offset > total) {
-            return Err(StreamError::LengthMismatch);
-        }
-        Ok(Self::with_id(stream_id, next_index, next_offset, total_len))
+        Self::with_id(stream_id, next_index, next_offset, total_len)
     }
 
     /// Stream identifier shared with the receiver.
@@ -125,6 +123,16 @@ impl StreamSender {
         if data.len() > MAX_CHUNK_PAYLOAD {
             return Err(StreamError::ResourceLimit);
         }
+        if data.is_empty() && !final_chunk {
+            return Err(StreamError::InvalidChunk);
+        }
+        let next_index = self
+            .next_index
+            .checked_add(1)
+            .ok_or(StreamError::ResourceLimit)?;
+        if next_index == u64::MAX && !final_chunk {
+            return Err(StreamError::ResourceLimit);
+        }
         let end = self
             .offset
             .checked_add(data.len() as u64)
@@ -153,10 +161,7 @@ impl StreamSender {
             data,
         );
         let frame = session.send_data(&[], &chunk, now_secs)?;
-        self.next_index = self
-            .next_index
-            .checked_add(1)
-            .ok_or(StreamError::ResourceLimit)?;
+        self.next_index = next_index;
         self.offset = end;
         if final_chunk {
             self.finished = true;
@@ -164,10 +169,12 @@ impl StreamSender {
         Ok(frame)
     }
 
-    /// Splits `data` into chunks of at most `chunk_size` and sends them all.
+    /// Splits `data` into chunks of at most `chunk_size` and buffers the frames.
     ///
     /// The final fragment is marked as the final chunk. If `data` is empty a
-    /// single empty final chunk is sent.
+    /// single empty final chunk is sent. This convenience method stores all
+    /// encrypted frames in memory; use [`Self::send_chunk`] incrementally for
+    /// large or live streams.
     pub fn send_all(
         &mut self,
         session: &mut Session,
@@ -216,7 +223,7 @@ impl StreamReceiver {
     ///
     /// Passing `expected_total` when the length is known binds the transfer to
     /// that exact length. `None` adopts the length declared by the sender.
-    pub fn new(stream_id: [u8; 16], expected_total: Option<u64>) -> Self {
+    pub fn new(stream_id: [u8; 16], expected_total: Option<u64>) -> Result<Self, StreamError> {
         Self::resume(stream_id, 0, 0, expected_total)
     }
 
@@ -226,14 +233,15 @@ impl StreamReceiver {
         next_index: u64,
         next_offset: u64,
         expected_total: Option<u64>,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, StreamError> {
+        validate_checkpoint(next_index, next_offset, expected_total)?;
+        Ok(Self {
             stream_id,
             next_index,
             offset: next_offset,
             total_len: expected_total,
             finished: false,
-        }
+        })
     }
 
     /// Stream identifier being received.
@@ -294,6 +302,16 @@ impl StreamReceiver {
         }
         let effective_total = self.total_len.or(header.total_len);
         let data = &message.payload()[header.data_offset..];
+        if data.is_empty() && !header.final_chunk {
+            return Err(StreamError::InvalidChunk);
+        }
+        let next_index = self
+            .next_index
+            .checked_add(1)
+            .ok_or(StreamError::ResourceLimit)?;
+        if next_index == u64::MAX && !header.final_chunk {
+            return Err(StreamError::ResourceLimit);
+        }
         let end = header
             .offset
             .checked_add(data.len() as u64)
@@ -310,10 +328,7 @@ impl StreamReceiver {
             }
         }
         let data = data.to_vec();
-        self.next_index = self
-            .next_index
-            .checked_add(1)
-            .ok_or(StreamError::ResourceLimit)?;
+        self.next_index = next_index;
         self.offset = end;
         if self.total_len.is_none() {
             self.total_len = effective_total;
@@ -334,6 +349,20 @@ impl StreamReceiver {
             Err(StreamError::Truncated)
         }
     }
+}
+
+fn validate_checkpoint(
+    next_index: u64,
+    next_offset: u64,
+    total_len: Option<u64>,
+) -> Result<(), StreamError> {
+    if next_index == u64::MAX || total_len == Some(u64::MAX) {
+        return Err(StreamError::ResourceLimit);
+    }
+    if total_len.is_some_and(|total| next_offset > total) {
+        return Err(StreamError::LengthMismatch);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

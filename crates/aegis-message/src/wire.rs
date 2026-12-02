@@ -89,15 +89,13 @@ pub(crate) fn decode_handshake(frame: &[u8]) -> Result<&[u8], MessageError> {
 
 /// Encodes an outer transport frame.
 pub(crate) fn encode_message(
-    kind: MessageKind,
     session_id: &[u8; 16],
     ciphertext: &[u8],
 ) -> Result<Vec<u8>, MessageError> {
     let length = u16::try_from(ciphertext.len()).map_err(|_| MessageError::ResourceLimit)?;
-    let mut out = Vec::with_capacity(8 + 1 + 1 + 16 + 2 + ciphertext.len());
+    let mut out = Vec::with_capacity(8 + 1 + 16 + 2 + ciphertext.len());
     out.extend_from_slice(&MESSAGE_MAGIC);
     out.push(WIRE_VERSION);
-    out.push(kind.tag());
     out.extend_from_slice(session_id);
     out.extend_from_slice(&length.to_be_bytes());
     out.extend_from_slice(ciphertext);
@@ -107,7 +105,6 @@ pub(crate) fn encode_message(
 /// Decoded outer transport frame.
 #[derive(Debug)]
 pub(crate) struct OuterMessage<'a> {
-    pub(crate) kind: MessageKind,
     pub(crate) session_id: [u8; 16],
     pub(crate) ciphertext: &'a [u8],
 }
@@ -121,7 +118,6 @@ pub(crate) fn decode_message(frame: &[u8]) -> Result<OuterMessage<'_>, MessageEr
     if reader.u8()? != WIRE_VERSION {
         return Err(MessageError::UnsupportedVersion);
     }
-    let kind = MessageKind::from_tag(reader.u8()?)?;
     let session_id = reader.array16()?;
     let length = reader.u16()? as usize;
     let ciphertext = reader.take(length)?;
@@ -129,7 +125,6 @@ pub(crate) fn decode_message(frame: &[u8]) -> Result<OuterMessage<'_>, MessageEr
         return Err(MessageError::InvalidFrame);
     }
     Ok(OuterMessage {
-        kind,
         session_id,
         ciphertext,
     })
@@ -284,9 +279,8 @@ mod tests {
     #[test]
     fn message_and_inner_roundtrip() {
         let session_id = [7u8; 16];
-        let frame = encode_message(MessageKind::Data, &session_id, b"ciphertext").unwrap();
+        let frame = encode_message(&session_id, b"ciphertext").unwrap();
         let outer = decode_message(&frame).unwrap();
-        assert_eq!(outer.kind, MessageKind::Data);
         assert_eq!(outer.session_id, session_id);
         assert_eq!(outer.ciphertext, b"ciphertext");
 
@@ -315,15 +309,15 @@ mod tests {
     }
 
     #[test]
-    fn version_and_kind_are_strict() {
-        let mut frame = encode_message(MessageKind::Ping, &[1u8; 16], b"x").unwrap();
+    fn version_and_framing_are_strict() {
+        let mut frame = encode_message(&[1u8; 16], b"x").unwrap();
         frame[8] = 2;
         assert_eq!(
             decode_message(&frame).unwrap_err(),
             MessageError::UnsupportedVersion
         );
-        let mut frame = encode_message(MessageKind::Ping, &[1u8; 16], b"x").unwrap();
-        frame[9] = 99;
+        let mut frame = encode_message(&[1u8; 16], b"x").unwrap();
+        frame[25] = 0xff;
         assert_eq!(
             decode_message(&frame).unwrap_err(),
             MessageError::InvalidFrame

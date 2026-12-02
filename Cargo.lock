@@ -86,6 +86,7 @@ version = "0.1.0"
 dependencies = [
  "aegis-core",
  "aegis-primitives",
+ "rand_core",
  "snow",
  "zeroize",
 ]

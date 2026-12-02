@@ -75,7 +75,9 @@ impl SessionLimits {
             || self.max_message_len == 0
             || self.max_message_len > MAX_APPLICATION_PAYLOAD
             || self.max_clock_skew_secs > 24 * 3600
-            || matches!(self.max_message_age_secs, Some(0))
+            || self
+                .max_message_age_secs
+                .is_some_and(|age| age == 0 || age > MAX_AGE)
         {
             return Err(MessageError::ResourceLimit);
         }
