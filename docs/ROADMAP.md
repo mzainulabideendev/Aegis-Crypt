@@ -7,9 +7,10 @@
   Phase 6 key-management implementation present (platform, combiner, and
   independent review pending); requested Phase 7 secure messaging and streaming
   implementation present (independent review, fuzzing, and interoperability
-  pending); requested experimental prototype track blocked (no approved
-  candidate)
-- **Date:** 2026-12-01
+  pending); requested Phase 8 developer platform draft present (native Rust/C
+  API and language bindings; review, platform testing, and release gates pending);
+  requested experimental prototype track blocked (no approved candidate)
+- **Date:** 2026-12-02
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
 
@@ -28,8 +29,9 @@ yet.
 | — | Experimental prototype track (requested Phase 3) | **Blocked** (no approved candidate) |
 | 4 | Container format and file encryption | **Implementation draft present; validation and review pending** |
 | 5 | Streaming and messaging | **Implementation draft present; validation and review pending** |
-| 6 | Key management and C ABI | **Key-management draft present; ABI not started; review pending** |
+| 6 | Key management and C ABI | **Key-management draft present; C ABI exists as a requested Phase 8 draft; review pending** |
 | 7 | Language SDKs | Not started |
+| Requested 8 | Public developer platform | **Implementation draft present; no packages published; review and compatibility gates pending** |
 | 8 | Applications | Not started |
 | 9 | Audit and release readiness | Not started |
 | 10 | 1.0 release | Not started |
@@ -93,6 +95,29 @@ and streaming semantics are AegisCrypt-specific and have not been independently
 reviewed. The profile is X25519 only; PQ messaging, parser fuzzing,
 interoperability vectors, server/relay trust analysis, and external review
 remain outstanding.
+
+### Requested Phase 8 — Public Developer Platform
+
+The requested public developer platform has an implementation draft:
+
+- `aegis-sdk` is a narrow safe Rust facade over file and folder operations.
+- `aegis-ffi` builds a versioned C ABI with password and fixed-profile
+  recipient file operations and categorical status codes.
+- Source wrappers exist for .NET, Python, Kotlin/JVM, Swift, and C++17.
+- `aegis-cli` currently supports password-protected single-file operations.
+- API documentation, local setup notes, integration patterns, a package release
+  gate, and common password-profile test vectors are documented.
+
+The foreign-language wrappers delegate to the C ABI rather than reimplementing
+the file format. Their source presence does not establish platform support.
+The C ABI's pointer boundary, the underlying file format and hybrid recipient
+construction, and target-platform library builds have not received independent
+review. Rust, C ABI, Python, and .NET shared-vector checks ran locally (.NET
+used the installed .NET 10 runtime with major-version roll-forward). Kotlin,
+Swift, and C++ probes are included but their toolchains are unavailable on the
+development host. No SDK package or native binary has been published. The phase
+remains an **implementation draft**; every release gate in
+[`DEVELOPER_PLATFORM.md`](DEVELOPER_PLATFORM.md) must pass before publication.
 
 ### Note on pre-existing scaffolding
 

@@ -1,0 +1,5 @@
+module CAegisCrypt [system] {
+    header "include/aegis.h"
+    link "aegis_ffi"
+    export *
+}

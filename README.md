@@ -20,10 +20,14 @@ individuals, developers, businesses, and organizations.
 > the handshake is not post-quantum. All Phase 2 original research candidates were
 > rejected for production. The requested Phase 3 experimental-prototype track is
 > **blocked** because no candidate was approved; no prototype code was added. See
-> [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
-> is **not production-ready**, has **not been independently audited**, and does
-> **not** implement any original encryption algorithm. Do not protect real data with
-> it yet.
+> [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). The
+> requested Phase 8 developer platform now has a Rust facade, versioned C ABI,
+> CLI, and source bindings for .NET, Python, Kotlin, Swift, and C++; these are
+> unreleased development drafts, with independent review and full
+> cross-platform validation pending. No SDK packages have been published.
+> AegisCrypt is **not production-ready**, has **not been independently audited**,
+> and does **not** implement any original encryption algorithm. Do not protect
+> real data with it yet.
 
 ---
 
@@ -88,14 +92,14 @@ AegisCrypt aims to provide a reliable cryptographic platform for:
 
 | Platform | Target | Status |
 |---|---|---|
-| Windows 10/11 | Desktop app, CLI, Rust core, C ABI | Scaffold only |
-| macOS 12+ | Desktop app, CLI, Rust core, C ABI | Scaffold only |
-| Linux (glibc/musl) | CLI, server, Rust core, C ABI | Scaffold only |
-| Android 10+ | Mobile app, Kotlin SDK | Scaffold only |
-| iOS 15+ | Mobile app, Swift SDK | Scaffold only |
-| .NET 8+ | SDK over C ABI | Scaffold only |
-| Python 3.9+ | SDK over C ABI | Scaffold only |
-| C++17 | SDK over C ABI | Scaffold only |
+| Windows 10/11 | CLI, Rust core, C ABI | Development draft; limited local validation |
+| macOS 12+ | Rust core, C ABI | Not validated |
+| Linux (glibc/musl) | CLI, service, Rust core, C ABI | Not validated |
+| Android 10+ | Kotlin/JVM binding source | Not validated; no keystore bridge |
+| iOS 15+ | Swift binding source | Not validated; no Keychain integration |
+| .NET 8+ | SDK source over C ABI | Probe passed with .NET 10 roll-forward; .NET 8 runtime not installed |
+| Python 3.9+ | SDK source over C ABI | Local Windows interop probe passed |
+| C++17 | SDK source over C ABI | Not validated |
 
 No platform is currently supported for production use. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for the delivery gates.
@@ -150,9 +154,10 @@ AegisCrypt/
 │   ├── aegis-stream/       # Streaming encryption
 │   ├── aegis-message/      # Secure messaging
 │   ├── aegis-format/       # Versioned container formats
-│   └── aegis-ffi/          # C ABI for cross-language SDKs
+│   ├── aegis-sdk/          # High-level safe Rust facade
+│   └── aegis-ffi/          # Versioned C ABI for cross-language SDKs
 ├── applications/           # desktop/, mobile/, cli/
-├── sdk/                    # dotnet/, python/, kotlin/, swift/, cpp/
+├── sdk/                    # .NET, Python, Kotlin, Swift, C++ source bindings
 ├── specifications/         # Normative specs and requirements
 ├── research/               # Original research — NOT for production
 ├── docs/                   # Roadmap, policies, ADRs
@@ -193,6 +198,9 @@ supported, audited, or safe to deploy.
 | [`docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md`](docs/PHASE_4_CRYPTOGRAPHIC_CORE_REPORT.md) | Requested Phase 4 core, provider maturity, test evidence, and open review gates |
 | [`tests/vectors/`](tests/vectors/) | Deterministic password and recipient file-container vectors |
 | [`specifications/SECURE_MESSAGING.md`](specifications/SECURE_MESSAGING.md) | Phase 7 messaging and streaming profile, limits, and limitations |
+| [`docs/DEVELOPER_PLATFORM.md`](docs/DEVELOPER_PLATFORM.md) | Phase 8 API, ABI, SDKs, error codes, compatibility, and release gates |
+| [`sdk/README.md`](sdk/README.md) | Language-binding status and local setup |
+| [`examples/DEVELOPER_INTEGRATIONS.md`](examples/DEVELOPER_INTEGRATIONS.md) | Web, desktop, mobile, backend, and database patterns |
 | [`docs/adr/ADR-0012-secure-messaging.md`](docs/adr/ADR-0012-secure-messaging.md) | Noise `XX` messaging decision and rationale |
 | [`docs/adr/ADR-0010-primitive-backends.md`](docs/adr/ADR-0010-primitive-backends.md) | Reviewed primitive backends and version pinning |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases, gates, and deliverables |

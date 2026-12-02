@@ -5,6 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt C ABI scaffold (placeholder; no ABI yet)."
+description = "Versioned AegisCrypt C ABI over the file encryption API."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
+aegis-file = { path = "../aegis-file" }
+aegis-primitives.workspace = true
+zeroize.workspace = true

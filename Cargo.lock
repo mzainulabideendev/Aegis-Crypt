@@ -13,6 +13,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aegis-cli"
+version = "0.1.0"
+dependencies = [
+ "aegis-sdk",
+ "zeroize",
+]
+
+[[package]]
 name = "aegis-core"
 version = "0.1.0"
 dependencies = [
@@ -24,6 +32,11 @@ dependencies = [
 [[package]]
 name = "aegis-ffi"
 version = "0.1.0"
+dependencies = [
+ "aegis-file",
+ "aegis-primitives",
+ "zeroize",
+]
 
 [[package]]
 name = "aegis-file"
@@ -111,6 +124,13 @@ dependencies = [
  "sha3",
  "x25519-dalek",
  "zeroize",
+]
+
+[[package]]
+name = "aegis-sdk"
+version = "0.1.0"
+dependencies = [
+ "aegis-file",
 ]
 
 [[package]]

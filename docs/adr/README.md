@@ -20,6 +20,7 @@ accepted: to change a decision, add a new ADR that supersedes the old one.
 | [0010](ADR-0010-primitive-backends.md) | Primitive backends and exact version pinning | Accepted |
 | [0011](ADR-0011-phase-3-prototype-gate.md) | Phase 3 prototype track requires an approved candidate | Accepted |
 | [0012](ADR-0012-secure-messaging.md) | Secure messaging on Noise `XX` via `snow` | Accepted |
+| [0013](ADR-0013-developer-platform.md) | Versioned C ABI as the polyglot SDK boundary | Accepted |
 
 ## Format
 

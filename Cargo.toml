@@ -11,6 +11,8 @@ members = [
     "crates/aegis-message",
     "crates/aegis-format",
     "crates/aegis-ffi",
+    "crates/aegis-sdk",
+    "applications/cli",
 ]
 
 [workspace.package]
@@ -69,4 +71,5 @@ aegis-format = { path = "crates/aegis-format", version = "0.1.0" }
 opt-level = 3
 lto = "thin"
 codegen-units = 1
-panic = "abort"
+# The C ABI catches unwinding panics and converts them to an error status.
+panic = "unwind"

@@ -58,6 +58,8 @@ const MAX_CONTAINERS_PER_FOLDER: usize = 100_000;
 const MAX_TOTAL_FILE_SIZE: u64 = (MAX_MESSAGES_PER_KEY - 1) * MAX_CHUNK_SIZE as u64;
 /// Default chunk size: 1 MiB.
 pub const DEFAULT_CHUNK_SIZE: u32 = 1024 * 1024;
+/// Maximum password input size accepted by the public password profiles.
+pub const MAX_PASSWORD_LEN: usize = 1024;
 /// Maximum individual ciphertext container size, excluding filesystem overhead.
 pub const MAX_CONTAINER_SIZE: u64 = MAX_TOTAL_FILE_SIZE
     + MAX_MESSAGES_PER_KEY * (RECORD_HEADER_LEN as u64 + CHUNK_TAG_LEN as u64)
@@ -128,6 +130,8 @@ pub enum FileError {
     IntegrityFailure,
     /// The requested output already exists; output is never silently replaced.
     OutputExists,
+    /// Invalid password or caller-supplied operation parameter.
+    InvalidInput,
     /// Invalid or unsafe path, symlink, or file type.
     UnsafePath,
     /// A configured resource or format bound was exceeded.
@@ -148,6 +152,7 @@ impl core::fmt::Display for FileError {
             Self::Format(error) => error.fmt(f),
             Self::IntegrityFailure => f.write_str("container authentication failed"),
             Self::OutputExists => f.write_str("output already exists"),
+            Self::InvalidInput => f.write_str("invalid password or operation input"),
             Self::UnsafePath => f.write_str("unsafe or unsupported filesystem path"),
             Self::ResourceLimit => f.write_str("file or container exceeds configured limits"),
             Self::CryptoFailure => f.write_str("cryptographic operation failed"),
@@ -214,6 +219,7 @@ pub fn encrypt_file_with_password(
     password: &[u8],
     options: &FileOptions,
 ) -> Result<OperationReport, FileError> {
+    validate_password(password)?;
     let input = input.as_ref();
     let output = output.as_ref();
     validate_options(options)?;
@@ -291,6 +297,7 @@ pub fn decrypt_file_with_password(
     output: impl AsRef<Path>,
     password: &[u8],
 ) -> Result<OperationReport, FileError> {
+    validate_password(password)?;
     decrypt_file(input.as_ref(), output.as_ref(), Unlock::Password(password))
 }
 
@@ -315,6 +322,7 @@ pub fn encrypt_folder_with_password(
     password: &[u8],
     options: &FileOptions,
 ) -> Result<OperationReport, FileError> {
+    validate_password(password)?;
     encrypt_folder(
         input_dir.as_ref(),
         output_dir.as_ref(),
@@ -350,6 +358,7 @@ pub fn decrypt_folder_with_password(
     output_dir: impl AsRef<Path>,
     password: &[u8],
 ) -> Result<OperationReport, FileError> {
+    validate_password(password)?;
     decrypt_folder(
         input_dir.as_ref(),
         output_dir.as_ref(),
@@ -386,6 +395,13 @@ fn validate_options(options: &FileOptions) -> Result<(), FileError> {
     validate_chunk_size(options.chunk_size)?;
     if options.user_metadata.len() > MAX_USER_METADATA_LEN {
         return Err(FileError::ResourceLimit);
+    }
+    Ok(())
+}
+
+fn validate_password(password: &[u8]) -> Result<(), FileError> {
+    if password.is_empty() || password.len() > MAX_PASSWORD_LEN {
+        return Err(FileError::InvalidInput);
     }
     Ok(())
 }
@@ -1544,6 +1560,28 @@ mod tests {
             decrypt_file_with_password(&encrypted, &output, password).unwrap();
             assert_eq!(fs::read(output).unwrap(), data);
         }
+    }
+
+    #[test]
+    fn public_password_operations_reject_empty_and_oversized_passwords() {
+        let directory = TestDir::new();
+        let options = FileOptions::default();
+        let empty = encrypt_file_with_password(
+            directory.path().join("missing"),
+            directory.path().join("encrypted"),
+            b"",
+            &options,
+        );
+        assert!(matches!(empty, Err(FileError::InvalidInput)));
+
+        let oversized = decrypt_file_with_password(
+            directory.path().join("missing"),
+            directory.path().join("clear"),
+            &vec![0u8; MAX_PASSWORD_LEN + 1],
+        );
+        assert!(matches!(oversized, Err(FileError::InvalidInput)));
+        assert!(!directory.path().join("encrypted").exists());
+        assert!(!directory.path().join("clear").exists());
     }
 
     #[test]
