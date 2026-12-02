@@ -161,6 +161,45 @@ assumptions in §6.
 | TH15 | Compromised dependency or build | all | Dependency policy, audits, lockfile, review, signed releases | CI, provenance |
 | TH16 | Partial plaintext released on failure | A7 | Fail closed; verify chunk before writing; authenticate before use | Fault-injection tests |
 | TH17 | Metadata leakage beyond stated design | A8 | Document exactly what is exposed; optional size padding in a later version | Spec review |
+| TH18 | Private key theft from ordinary storage | A3, A6 | OS-native sealed storage only; no plaintext fallback; in-memory store is test-only | Platform tests, review |
+| TH19 | Recovery of keys from a copied or stolen backup | A3, A6 | Backup data key wrapped by Argon2id password or hybrid recipient; AEAD payload | Negative tests, review |
+| TH20 | Offline guessing of a backup password | A5, A3 | Argon2id with bounded, recorded parameters; per-backup salt | Benchmarks, parameter review |
+| TH21 | Reuse of a revoked, expired, or superseded key | A3, A9 | Effective status checked at every use; fail closed; terminal states | Lifecycle tests |
+| TH22 | Key substitution or rollback through import/restore | A3, A6, A9 | Identifier binding; refuse conflicting records; no silent overwrite | Restore tests, review |
+| TH23 | Weak or absent platform key protection | A3, A4, A6 | Fail closed when no protector exists; document per-platform guarantees | Platform review |
+
+### 5.1 Key management and backup threat model
+
+Phase 6 adds a keyset to the assets already listed. Its specific threats:
+
+- **At-rest theft of the key store.** An attacker who copies the sealed files
+  without the user's OS profile or provider item cannot unseal them. On Windows
+  this relies on DPAPI current-user scope; on Apple and Linux it relies on the
+  Keychain or Secret Service. An attacker running as the live user, or with the
+  live user token, can call the protector and is out of scope here.
+- **Backup theft.** A backup without the password or a recipient private key
+  reveals only its identifier and approximate size. A weak password remains
+  guessable offline despite Argon2id.
+- **Backup tampering.** The payload AEAD, the identifier binding, and canonical
+  parsing make modified, truncated, reordered, or spliced backups fail before
+  plaintext is released.
+- **Backup rollback.** A backup preserves identifiers, versions, and statuses,
+  and recovery refuses to overwrite a different record with the same identifier.
+  It does **not** prove freshness: a store that can be rolled back can present
+  an older file. Rollback-resistant storage is the caller's responsibility.
+- **Cross-device restore.** Password and recipient backups are portable by
+  design; anyone holding the secret can restore them onto another device.
+  Device-sealed private exports are bound to the originating device and are not
+  a cross-device recovery mechanism.
+- **Recovered-key nonce state.** Recovery restores key material but not live
+  nonce counters. A store that derives nonces from a counter must re-provision a
+  recovered key before encrypting with it.
+- **Secure deletion.** Deletion is best effort. Flash wear levelling, snapshots,
+  copy-on-write filesystems, and backups can retain old bytes; physical erasure
+  is not claimed.
+
+See [`KEY_MANAGEMENT.md`](KEY_MANAGEMENT.md) for the container layouts and the
+full recovery semantics.
 
 ## 6. Cryptographic assumptions
 
@@ -231,6 +270,12 @@ Even with every mitigation implemented:
   until independently reviewed and promoted.
 - **No audit yet.** Until an independent audit occurs, all guarantees are design
   intentions, not verified facts.
+- **Key-manager protection is platform-dependent.** DPAPI, Keychain, Secret
+  Service, and Android Keystore differ in strength and availability. The crate
+  fails closed when no protector exists, but it cannot improve the platform's
+  guarantees.
+- **The hybrid combiner is custom.** The X25519 + ML-KEM-768 composition in
+  `aegis-kem` is AegisCrypt-specific and has not been independently analyzed.
 
 ## 9. Threat-model maintenance
 

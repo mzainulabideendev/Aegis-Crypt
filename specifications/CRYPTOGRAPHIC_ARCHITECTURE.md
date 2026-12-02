@@ -137,6 +137,31 @@ Rules:
 - **Rotation.** Wrapped keys can be re-wrapped without re-encrypting bulk data when
   the DEK is unchanged.
 
+### 4.1 Key-manager key hierarchy (Phase 6)
+
+The key manager stores long-lived keys rather than per-file DEKs:
+
+```
+Platform protector (DPAPI / Keychain / Secret Service / Android bridge)
+   └─ seals each stored key record at rest
+
+Password ──Argon2id(salt)──► KEK_password ──► unwraps a stored 32-byte data key
+Recipient key pair ──X25519+ML-KEM-768──► KEK_recipient ──► unwraps the same
+
+Backup data key (random 32 bytes)
+   ├─ encrypts the canonical keyset payload (XChaCha20-Poly1305)
+   └─ wrapped by KEK_password or KEK_recipient
+```
+
+- Stored AEAD keys and recipient private keys are sealed by the OS protector and
+  are never written as plaintext by `aegis-keymanager`.
+- Password and recipient envelopes wrap exactly 32 bytes, so a keyset backup
+  encrypts the payload under a fresh data key and wraps that data key instead.
+- The hybrid X25519 + ML-KEM-768 combiner and its HKDF transcript are specified
+  in [`KEY_MANAGEMENT.md`](KEY_MANAGEMENT.md). The composition is
+  AegisCrypt-specific and has not been independently reviewed; it must not be
+  described as audited or standardized.
+
 ## 5. Encryption pipeline (recipient mode, v1 target)
 
 1. Generate a random 256-bit DEK from the OS CSPRNG.
@@ -210,7 +235,7 @@ record.
 | `aegis-primitives` SLH-DSA-SHA2-128s | Explicitly deferred; no provider |
 | `aegis-kdf` HKDF and bounded Argon2id | Implemented; independent review pending |
 | `aegis-kem` X25519 + ML-KEM-768 hybrid | Implemented; custom combiner needs written security review |
-| `aegis-keymanager` | Key lifecycle and secure-store contract only; no platform backend |
+| `aegis-keymanager` | Key lifecycle, password/recipient envelopes, backups, and OS-backed sealed storage (DPAPI, Keychain, Secret Service, Android bridge contract) | Implemented; platform and combiner review pending; Android needs a host bridge |
 | `aegis-format`, `aegis-file`, `aegis-stream`, `aegis-message` | Not implemented |
 | `aegis-ffi` | Not implemented |
 | Container format v1 | Requirements only; not specified byte-for-byte |

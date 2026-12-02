@@ -4,7 +4,9 @@
   independent review pending); requested Phase 4 cryptographic-core implementation
   present (validation and independent review pending); requested Phase 5 file
   engine draft present (validation and independent review pending); requested
-  experimental prototype track blocked (no approved candidate)
+  Phase 6 key-management implementation present (platform, combiner, and
+  independent review pending); requested experimental prototype track blocked (no
+  approved candidate)
 - **Date:** 2026-12-01
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -24,7 +26,7 @@ yet.
 | — | Experimental prototype track (requested Phase 3) | **Blocked** (no approved candidate) |
 | 4 | Container format and file encryption | **Implementation draft present; validation and review pending** |
 | 5 | Streaming and messaging | Not started |
-| 6 | Key management and C ABI | Not started |
+| 6 | Key management and C ABI | **Key-management draft present; ABI not started; review pending** |
 | 7 | Language SDKs | Not started |
 | 8 | Applications | Not started |
 | 9 | Audit and release readiness | Not started |
@@ -52,6 +54,23 @@ vectors. Its state is an **implementation draft**: independent cryptographic,
 format, and filesystem review, full fuzz campaigns, recipient interoperability
 vectors, and cross-implementation interoperability remain outstanding. It is
 not production ready.
+
+### Requested Phase 6 — Secure Key and Identity Management
+
+The requested Phase 6 key-management module is implemented in `aegis-keymanager`.
+It adds key generation, identifiers and versions, rotation, revocation,
+expiration, password and multi-recipient wrapping, public and device-sealed
+private export, encrypted backups, and OS-native at-rest protection. The
+specification and recovery threat model are in
+[`specifications/KEY_MANAGEMENT.md`](../specifications/KEY_MANAGEMENT.md).
+
+State is an **implementation draft**. Windows DPAPI is implemented and tested on
+the development machine. Apple Keychain, Linux Secret Service, and Android
+Keystore paths are implemented against their documented contracts but are not
+exercised here; Android requires a host-supplied bridge. The X25519 + ML-KEM-768
+combiner is AegisCrypt-specific and has not been independently analyzed. Platform
+integration tests, fuzzing, and external review remain outstanding. The C ABI is
+**not** part of this requested milestone and is not implemented.
 
 ### Note on pre-existing scaffolding
 
@@ -243,16 +262,26 @@ pass.
 
 **Goal:** OS-native key storage and a stable cross-language boundary.
 
+The key-management half of this phase has an implementation draft in
+`aegis-keymanager`; the C ABI half is not started. See
+[`specifications/KEY_MANAGEMENT.md`](../specifications/KEY_MANAGEMENT.md).
+
 Planned work:
 
-- Windows CNG/DPAPI, macOS Keychain, Linux Secret Service, Android Keystore, iOS
-  Keychain integrations
-- Key lifecycle: create, rotate, back up, delete
-- C ABI with ownership rules, error codes, and panic containment
-- FFI fuzzing and memory-safety review
+- Key lifecycle: create, rotate, revoke, expire, back up, restore, delete
+  — **implemented as a draft**
+- Platform storage: Windows DPAPI, macOS Keychain, Linux Secret Service,
+  Android Keystore — **implemented against platform contracts; integration
+  testing outstanding**
+- Password and multi-recipient wrapping, public export, device-sealed private
+  export — **implemented**
+- C ABI with ownership rules, error codes, and panic containment — **not
+  started**
+- FFI fuzzing and memory-safety review — **not started**
 
-**Exit criteria:** platform integration tests, ABI documented and versioned, no
-panic across FFI.
+**Exit criteria:** platform integration tests, documented and versioned ABI, no
+panic across FFI, and independent review of the hybrid combiner and recovery
+model. None of these is met yet.
 
 ## Phase 7 — Language SDKs (`sdk/`)
 

@@ -5,9 +5,30 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "AegisCrypt key lifecycle and secure-storage provider interfaces."
+description = "AegisCrypt key lifecycle, identity, wrapping, backup, and OS secure-storage providers."
 
 [dependencies]
 aegis-core.workspace = true
+aegis-kdf.workspace = true
+aegis-kem.workspace = true
 aegis-primitives.workspace = true
+hex.workspace = true
+rand_core.workspace = true
 zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Secret Service over DBus. The vendored DBus feature avoids a system-library
+# dependency in CI and on minimal Linux installations.
+keyring = { version = "=3.6.3", default-features = false, features = [
+    "sync-secret-service",
+    "crypto-rust",
+    "vendored",
+] }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+keyring = { version = "=3.6.3", default-features = false, features = [
+    "apple-native",
+] }
+
+[dev-dependencies]
+hex.workspace = true

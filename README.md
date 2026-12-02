@@ -4,12 +4,16 @@
 individuals, developers, businesses, and organizations.
 
 > **Status: Phase 2B implementation is complete; CI and independent review are
-> pending.** The requested Phase 4 cryptographic core and requested Phase 5
-> secure file/folder engine are implementation drafts; their validation and
-> independent review gates remain open. The file engine has a fixed v1 format,
-> authenticated chunking, password and single-recipient wrapping, and
-> no-clobber output publication. AEAD, hash, KDF, KEM, key-management
-> contracts, and provider interfaces are present. All Phase 2 original research candidates were
+> pending.** The requested Phase 4 cryptographic core, requested Phase 5 secure
+> file/folder engine, and requested Phase 6 key-management module are
+> implementation drafts; their validation and independent review gates remain
+> open. The file engine has a fixed v1 format, authenticated chunking, password
+> and single-recipient wrapping, and no-clobber output publication. The key
+> manager adds key lifecycle, password and multi-recipient wrapping, encrypted
+> backups, and OS-backed sealed storage, with Windows DPAPI tested locally and
+> the Apple, Linux, and Android paths implemented against platform contracts.
+> AEAD, hash, KDF, KEM, key-management contracts, and provider interfaces are
+> present. All Phase 2 original research candidates were
 > rejected for production. The requested Phase 3 experimental-prototype track is
 > **blocked** because no candidate was approved; no prototype code was added. See
 > [`docs/PHASE_3_PROTOTYPE_REPORT.md`](docs/PHASE_3_PROTOTYPE_REPORT.md). AegisCrypt
