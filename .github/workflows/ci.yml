@@ -22,7 +22,7 @@ jobs:
     name: Build, Lint & Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
         with:
           components: clippy, rustfmt
@@ -52,7 +52,7 @@ jobs:
     name: Adversarial Security Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
       - name: Run Phase 10 security tests
         run: cargo test -p aegis-security-tests --all-features --locked
@@ -63,7 +63,7 @@ jobs:
     name: Fuzz Targets & Smoke Campaigns
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@nightly # toolchain name is the ref; not SHA-pinnable
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked --version 0.13.2
@@ -81,7 +81,7 @@ jobs:
     name: MSRV Check (1.87)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@1.87 # toolchain name is the ref; not SHA-pinnable
       - name: Build workspace (MSRV)
         run: cargo build --workspace --locked
@@ -90,7 +90,7 @@ jobs:
     name: Documentation & Repository Checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4
         with:
           python-version: "3.12"
@@ -104,7 +104,7 @@ jobs:
     name: Security Audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
       - name: Install cargo-audit
         run: cargo install cargo-audit --locked --version 0.23.0
@@ -115,7 +115,7 @@ jobs:
     name: Dependency & License Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
       - name: Install cargo-deny
         run: cargo install cargo-deny --locked --version 0.22.3
