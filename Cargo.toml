@@ -12,6 +12,7 @@ members = [
     "crates/aegis-format",
     "crates/aegis-ffi",
     "crates/aegis-sdk",
+    "crates/aegis-security-tests",
     "applications/cli",
 ]
 

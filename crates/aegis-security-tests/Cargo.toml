@@ -1,0 +1,26 @@
+[package]
+name = "aegis-security-tests"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Non-published adversarial and security-validation tests for AegisCrypt."
+
+[dependencies]
+aegis-core = { path = "../aegis-core" }
+aegis-primitives = { path = "../aegis-primitives" }
+aegis-format = { path = "../aegis-format" }
+aegis-kem = { path = "../aegis-kem" }
+aegis-file = { path = "../aegis-file" }
+aegis-message = { path = "../aegis-message" }
+aegis-stream = { path = "../aegis-stream" }
+aegis-keymanager = { path = "../aegis-keymanager" }
+aegis-ffi = { path = "../aegis-ffi" }
+
+aead = { workspace = true }
+aes-gcm = { workspace = true }
+chacha20poly1305 = { workspace = true }
+hex = { workspace = true }
+rand_core = { workspace = true }
+zeroize = { workspace = true }

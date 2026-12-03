@@ -12,6 +12,7 @@ libfuzzer-sys = "0.4"
 aegis-core = { path = "../crates/aegis-core" }
 aegis-format = { path = "../crates/aegis-format" }
 aegis-primitives = { path = "../crates/aegis-primitives" }
+aegis-keymanager = { path = "../crates/aegis-keymanager" }
 
 [[bin]]
 name = "aead_open"
@@ -30,6 +31,13 @@ bench = false
 [[bin]]
 name = "container_v1"
 path = "fuzz_targets/container_v1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "key_recovery"
+path = "fuzz_targets/key_recovery.rs"
 test = false
 doc = false
 bench = false

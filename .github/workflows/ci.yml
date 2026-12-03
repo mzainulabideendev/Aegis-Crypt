@@ -48,6 +48,35 @@ jobs:
       - name: Build release (spot check)
         run: cargo build --workspace --release --locked
 
+  security-validation:
+    name: Adversarial Security Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
+      - name: Run Phase 10 security tests
+        run: cargo test -p aegis-security-tests --all-features --locked
+      - name: Verify security test scripts are valid shell
+        run: bash -n scripts/security/run-security-suite.sh scripts/security/run-fuzz-campaigns.sh
+
+  fuzz-smoke:
+    name: Fuzz Targets & Smoke Campaigns
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@nightly # toolchain name is the ref; not SHA-pinnable
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked --version 0.13.2
+      - name: Build fuzz targets
+        working-directory: fuzz
+        run: cargo +nightly fuzz build
+      - name: Short bounded campaigns
+        working-directory: fuzz
+        run: |
+          for target in aead_open format_version container_v1 key_recovery; do
+            cargo +nightly fuzz run "$target" -- -max_total_time=30
+          done
+
   msrv:
     name: MSRV Check (1.75)
     runs-on: ubuntu-latest

@@ -9,8 +9,10 @@
   implementation present (independent review, fuzzing, and interoperability
   pending); requested Phase 8 developer platform draft present (native Rust/C
   API and language bindings; review, platform testing, and release gates pending);
-  requested experimental prototype track blocked (no approved candidate)
-- **Date:** 2026-12-02
+  requested experimental prototype track blocked (no approved candidate);
+  requested Phase 10 security-validation suite present (audit and dynamic
+  campaigns pending)
+- **Date:** 2026-12-03
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
 
@@ -32,6 +34,7 @@ yet.
 | 6 | Key management and C ABI | **Key-management draft present; C ABI exists as a requested Phase 8 draft; review pending** |
 | 7 | Language SDKs | Not started |
 | Requested 8 | Public developer platform | **Implementation draft present; no packages published; review and compatibility gates pending** |
+| Requested 10 | Security validation and adversarial testing | **Validation suite present; dynamic campaigns and independent review pending** |
 | 8 | Applications | Not started |
 | 9 | Audit and release readiness | Not started |
 | 10 | 1.0 release | Not started |
@@ -118,6 +121,26 @@ Swift, and C++ probes are included but their toolchains are unavailable on the
 development host. No SDK package or native binary has been published. The phase
 remains an **implementation draft**; every release gate in
 [`DEVELOPER_PLATFORM.md`](DEVELOPER_PLATFORM.md) must pass before publication.
+
+### Requested Phase 10 — Security Validation and Adversarial Testing
+
+The requested Phase 10 security-validation program is recorded in
+[`PHASE_10_SECURITY_VALIDATION_REPORT.md`](PHASE_10_SECURITY_VALIDATION_REPORT.md),
+with a separately maintained
+[`PHASE_10_VULNERABILITY_REGISTER.md`](PHASE_10_VULNERABILITY_REGISTER.md) and
+[reproduction guide](PHASE_10_REPRODUCIBLE_TESTS.md). It
+adds a non-published `aegis-security-tests` package covering primitive misuse,
+format parsing, container corruption, messaging state, streaming, key lifecycle,
+FFI boundaries, concurrency, interoperability, differential backend agreement,
+and source-level unsafe-code constraints, plus a manual timing harness and fuzz
+targets. This requested milestone is separate from the numbered roadmap Phase 10
+(1.0 release).
+
+State is **validation evidence only**. The suite passes locally, but no
+independent audit has occurred, no fuzz campaign has been completed, dynamic
+memory-safety tooling was unavailable on the validation host, and dependency
+scanning is delegated to the existing CI jobs. The project remains unreleased,
+unaudited, and **not production-ready**.
 
 ### Note on pre-existing scaffolding
 

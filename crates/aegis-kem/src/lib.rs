@@ -5,6 +5,8 @@
 //! composition and require independent cryptographic review before production
 //! use; this crate does not claim that such review has occurred.
 
+#![forbid(unsafe_code)]
+
 use aegis_core::AlgorithmId;
 use aegis_primitives::{
     hash::{hash, HashAlgorithm},

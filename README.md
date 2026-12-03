@@ -25,6 +25,13 @@ individuals, developers, businesses, and organizations.
 > CLI, and source bindings for .NET, Python, Kotlin, Swift, and C++; these are
 > unreleased development drafts, with independent review and full
 > cross-platform validation pending. No SDK packages have been published.
+> The requested Phase 10 security-validation program is also present as a
+> non-published adversarial test package and assessment. Its suites pass locally,
+> but they are behavioural evidence only: no independent audit, completed fuzz
+> campaign, or dynamic memory-safety run backs them. See
+> [`docs/PHASE_10_SECURITY_VALIDATION_REPORT.md`](docs/PHASE_10_SECURITY_VALIDATION_REPORT.md)
+> and the
+> [`vulnerability register`](docs/PHASE_10_VULNERABILITY_REGISTER.md).
 > AegisCrypt is **not production-ready**, has **not been independently audited**,
 > and does **not** implement any original encryption algorithm. Do not protect
 > real data with it yet.
@@ -199,6 +206,9 @@ supported, audited, or safe to deploy.
 | [`tests/vectors/`](tests/vectors/) | Deterministic password and recipient file-container vectors |
 | [`specifications/SECURE_MESSAGING.md`](specifications/SECURE_MESSAGING.md) | Phase 7 messaging and streaming profile, limits, and limitations |
 | [`docs/DEVELOPER_PLATFORM.md`](docs/DEVELOPER_PLATFORM.md) | Phase 8 API, ABI, SDKs, error codes, compatibility, and release gates |
+| [`docs/PHASE_10_SECURITY_VALIDATION_REPORT.md`](docs/PHASE_10_SECURITY_VALIDATION_REPORT.md) | Phase 10 adversarial test matrix, evidence, findings, and limitations |
+| [`docs/PHASE_10_VULNERABILITY_REGISTER.md`](docs/PHASE_10_VULNERABILITY_REGISTER.md) | Phase 10 findings, severity, remediation, and retest state |
+| [`docs/PHASE_10_REPRODUCIBLE_TESTS.md`](docs/PHASE_10_REPRODUCIBLE_TESTS.md) | Phase 10 commands, environment, and expected results for retesting |
 | [`sdk/README.md`](sdk/README.md) | Language-binding status and local setup |
 | [`examples/DEVELOPER_INTEGRATIONS.md`](examples/DEVELOPER_INTEGRATIONS.md) | Web, desktop, mobile, backend, and database patterns |
 | [`docs/adr/ADR-0012-secure-messaging.md`](docs/adr/ADR-0012-secure-messaging.md) | Noise `XX` messaging decision and rationale |
