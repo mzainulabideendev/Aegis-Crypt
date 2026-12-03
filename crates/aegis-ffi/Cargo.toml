@@ -11,6 +11,6 @@ description = "Versioned AegisCrypt C ABI over the file encryption API."
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
-aegis-file = { path = "../aegis-file" }
+aegis-file.workspace = true
 aegis-primitives.workspace = true
 zeroize.workspace = true

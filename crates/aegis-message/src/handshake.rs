@@ -182,9 +182,13 @@ impl Handshake {
         let prologue = encode_prologue(&context)?;
         let mut builder = snow::Builder::new(params)
             .local_private_key(identity.private_bytes())
-            .prologue(&prologue);
+            .map_err(|_| MessageError::HandshakeFailed)?
+            .prologue(&prologue)
+            .map_err(|_| MessageError::HandshakeFailed)?;
         if let Some(psk) = &psk {
-            builder = builder.psk(0, psk.bytes());
+            builder = builder
+                .psk(0, psk.bytes())
+                .map_err(|_| MessageError::HandshakeFailed)?;
         }
         let state = match role {
             Role::Initiator => builder.build_initiator(),

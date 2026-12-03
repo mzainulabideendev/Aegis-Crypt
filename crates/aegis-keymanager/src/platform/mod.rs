@@ -14,7 +14,7 @@
 //! Android Keystore is a Java/Kotlin API and requires the embedding app's JNI
 //! context. The Rust core therefore exposes [`android::AndroidKeystoreBridge`]
 //! rather than silently falling back to a software-only store. An Android host
-//! that has not installed a bridge gets [`ProtectionError::PlatformUnavailable`]
+//! that has not installed a bridge gets [`KeyStoreError::PlatformUnavailable`]
 //! and must fail closed.
 //!
 //! Sealing protects confidentiality at rest. It does **not** prevent rollback by

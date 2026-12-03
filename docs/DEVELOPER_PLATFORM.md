@@ -27,7 +27,7 @@ an untrusted header cannot request a library or implementation.
 ## 2. Versions and compatibility
 
 The Rust crate API is `aegis-sdk` version `0.1.0`, reports API `(1, 1)`, and
-requires Rust 1.75 or newer. The C ABI reports `(major << 16) | minor` from
+requires Rust 1.87 or newer. The C ABI reports `(major << 16) | minor` from
 `aegis_api_version()`; current value is `0x00010001`. Consumers must check the
 major version at startup. A major change may break ABI; a minor change is
 backward-compatible and may add symbols. Existing C symbols, status values,

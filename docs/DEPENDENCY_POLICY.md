@@ -101,7 +101,7 @@ A new dependency is acceptable only if all of the following hold:
 | Known vulnerabilities | `cargo audit` | Blocks merge |
 | Licenses, bans, sources | `cargo deny check` | Blocks merge |
 | Duplicate/unexpected sources | `cargo deny` | Blocks merge |
-| MSRV build | `cargo build` on 1.75 | Blocks merge |
+| MSRV build | `cargo build` on 1.87 | Blocks merge |
 | Lockfile consistency | `--locked` | Blocks merge |
 
 `deny.toml` is the machine-readable form of this policy. If the two disagree, the

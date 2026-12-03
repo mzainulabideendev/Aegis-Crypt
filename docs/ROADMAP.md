@@ -85,7 +85,7 @@ integration tests, fuzzing, and external review remain outstanding. The C ABI is
 
 The requested Phase 7 secure messaging and streaming profile is implemented in
 `aegis-message` and `aegis-stream`. It reuses the established Noise `XX`/`XXpsk0`
-handshake via `snow@0.9.6` (X25519, ChaCha20-Poly1305, SHA-256) and adds an
+handshake via `snow@0.10.2` (X25519, ChaCha20-Poly1305, SHA-256) and adds an
 AegisCrypt-specific profile: versioned framing, pinned or explicitly unverified
 identity, authenticated metadata, replay and ordering rejection, session expiry,
 per-direction key rotation, and chunked streaming with truncation and resume
@@ -291,15 +291,17 @@ Planned work, in order:
 
 **Result:** the workspace is validated locally, `aegis-core` panic paths are
 removed, and reviewed AEAD/hash/HMAC/HKDF wrappers exist with KATs, negative
-tests, and fuzz targets. Both stable and MSRV 1.75 builds/tests pass locally.
+tests, and fuzz targets. Stable and MSRV 1.75 builds/tests passed at that
+milestone; ADR-0013 subsequently raises the current MSRV to 1.87.
 See [`PHASE_2B_REPORT.md`](PHASE_2B_REPORT.md) and
 [`ADR-0010`](adr/ADR-0010-primitive-backends.md).
 
 **Exit criteria (partially met):** local `fmt`, `clippy`, tests, docs, build, and
-MSRV 1.75 pass; no placeholder crate claims functionality it lacks; every
-primitive has KATs, negative tests, and documented limits. **Still outstanding:**
-CI execution on GitHub, fuzz runs, and two-reviewer approval. Until those are
-done, Phase 2B is not complete and Phase 3 must not start.
+the historical MSRV 1.75 check passed; no placeholder crate claims functionality
+it lacks; every primitive has KATs, negative tests, and documented limits.
+**Still outstanding:** CI execution on GitHub, fuzz runs, and two-reviewer
+approval. Until those are done, Phase 2B is not complete and Phase 3 must not
+start.
 
 ## Experimental prototype track (requested as Phase 3) — blocked
 

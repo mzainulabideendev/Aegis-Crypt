@@ -4,7 +4,8 @@
 - **Date:** 2026-12-02
 - **Deciders:** AegisCrypt maintainers
 - **Supersedes:** none
-- **Superseded by:** none
+- **Superseded by:** [ADR-0014](ADR-0014-msrv-1.87-security-updates.md) for
+  dependency versions and MSRV
 
 ## Context
 

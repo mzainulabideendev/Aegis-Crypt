@@ -14,15 +14,16 @@
 > Advisory and license status must come from `cargo-audit` and
 > `cargo-deny`; those results are not fabricated here.
 
-- Resolved packages: **204**
+- Resolved packages: **241**
 - Workspace packages: **13**
-- Registry packages: **191**
+- Registry packages: **228**
 
 ## Packages
 
 | Package | Version | License | Source | SHA-256 (lockfile) |
 |---|---|---|---|---|
 | `aead` | `0.5.2` | MIT OR Apache-2.0 | crates.io | `d122413f284cf2d6…` |
+| `aead` | `0.6.1` | MIT OR Apache-2.0 | crates.io | `1973cfbc1a2daf9c…` |
 | `aegis-cli` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
 | `aegis-core` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
 | `aegis-ffi` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
@@ -37,8 +38,11 @@
 | `aegis-security-tests` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
 | `aegis-stream` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
 | `aes` | `0.8.4` | MIT OR Apache-2.0 | crates.io | `b169f7a6d4742236…` |
+| `aes` | `0.9.2` | MIT OR Apache-2.0 | crates.io | `f8eb277bec05f56a…` |
 | `aes-gcm` | `0.10.3` | Apache-2.0 OR MIT | crates.io | `831010a0f742e120…` |
+| `aes-gcm` | `0.11.1` | Apache-2.0 OR MIT | crates.io | `7f2b8006a0c83f52…` |
 | `argon2` | `0.5.0` | MIT OR Apache-2.0 | crates.io | `95c2fcf79ad1932a…` |
+| `arrayvec` | `0.7.9` | MIT OR Apache-2.0 | crates.io | `47a64a0fd06e123e…` |
 | `async-broadcast` | `0.7.2` | MIT OR Apache-2.0 | crates.io | `435a87a52755b8f2…` |
 | `async-channel` | `2.5.0` | Apache-2.0 OR MIT | crates.io | `924ed96dd52d1b75…` |
 | `async-io` | `2.6.0` | Apache-2.0 OR MIT | crates.io | `456b8a8feb6f42d2…` |
@@ -50,9 +54,12 @@
 | `async-trait` | `0.1.92` | MIT OR Apache-2.0 | crates.io | `82f6aeea286b8eb4…` |
 | `atomic-waker` | `1.1.2` | Apache-2.0 OR MIT | crates.io | `1505bd5d3d116872…` |
 | `autocfg` | `1.5.1` | Apache-2.0 OR MIT | crates.io | `f2032f911046de80…` |
-| `base64ct` | `1.6.0` | Apache-2.0 OR MIT | crates.io | `8c3c1a368f70d6cf…` |
+| `base16ct` | `1.0.0` | Apache-2.0 OR MIT | crates.io | `fd307490d624467a…` |
+| `base64ct` | `1.8.3` | Apache-2.0 OR MIT | crates.io | `2af50177e190e07a…` |
 | `bitflags` | `2.13.2` | MIT OR Apache-2.0 | crates.io | `3ded4057c258ba19…` |
 | `blake2` | `0.10.6` | MIT OR Apache-2.0 | crates.io | `46502ad458c9a52b…` |
+| `blake2` | `0.11.0` | MIT OR Apache-2.0 | crates.io | `5b5d4d889834ee8e…` |
+| `blake3` | `1.8.9` | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception | crates.io | `68fe79e887dd9b3d…` |
 | `block-buffer` | `0.10.4` | MIT OR Apache-2.0 | crates.io | `3078c7629b62d3f0…` |
 | `block-buffer` | `0.12.1` | MIT OR Apache-2.0 | crates.io | `d2f6c7dbe95a6ed6…` |
 | `block-padding` | `0.3.3` | MIT OR Apache-2.0 | crates.io | `a8894febbff9f758…` |
@@ -61,29 +68,38 @@
 | `cc` | `1.12.0` | MIT OR Apache-2.0 | crates.io | `95e45cf2980b2d46…` |
 | `cfg-if` | `1.0.5` | MIT OR Apache-2.0 | crates.io | `4e7648175b45a9a4…` |
 | `cfg_aliases` | `0.2.2` | MIT | crates.io | `f079e83a288787bc…` |
+| `chacha20` | `0.10.2` | MIT OR Apache-2.0 | crates.io | `65c35e4b699c7e15…` |
 | `chacha20` | `0.9.1` | Apache-2.0 OR MIT | crates.io | `c3613f74bd2eac03…` |
 | `chacha20poly1305` | `0.10.1` | Apache-2.0 OR MIT | crates.io | `10cd79432192d1c0…` |
+| `chacha20poly1305` | `0.11.0` | Apache-2.0 OR MIT | crates.io | `9b89e1c441e926b9…` |
 | `cipher` | `0.4.4` | MIT OR Apache-2.0 | crates.io | `773f3b9af64447d2…` |
+| `cipher` | `0.5.2` | MIT OR Apache-2.0 | crates.io | `e8cf2a2c93cd7048…` |
 | `cmov` | `0.5.4` | Apache-2.0 OR MIT | crates.io | `0c9ea0ac24bc397a…` |
 | `concurrent-queue` | `2.5.0` | Apache-2.0 OR MIT | crates.io | `4ca0197aee26d1ae…` |
 | `const-oid` | `0.10.3` | Apache-2.0 OR MIT | crates.io | `be95d4a884358a21…` |
+| `constant_time_eq` | `0.6.2` | CC0-1.0 OR MIT-0 OR Apache-2.0 | crates.io | `144e7f1de0879842…` |
 | `core-foundation` | `0.10.1` | MIT OR Apache-2.0 | crates.io | `b2a6cd9ae233e7f6…` |
 | `core-foundation` | `0.9.4` | MIT OR Apache-2.0 | crates.io | `91e195e091a93c46…` |
 | `core-foundation-sys` | `0.8.7` | MIT OR Apache-2.0 | crates.io | `773648b94d0e5d62…` |
+| `cpubits` | `0.1.1` | MIT OR Apache-2.0 | crates.io | `15b85f9c39137c3a…` |
 | `cpufeatures` | `0.2.17` | MIT OR Apache-2.0 | crates.io | `59ed5838eebb26a2…` |
 | `cpufeatures` | `0.3.1` | MIT OR Apache-2.0 | crates.io | `5ca28b0ae3115b88…` |
 | `crossbeam-utils` | `0.8.23` | MIT OR Apache-2.0 | crates.io | `a31eee39dddec833…` |
+| `crypto-bigint` | `0.7.11` | Apache-2.0 OR MIT | crates.io | `914c195c4d7fbc5e…` |
 | `crypto-common` | `0.1.7` | MIT OR Apache-2.0 | crates.io | `78c8292055d1c1df…` |
 | `crypto-common` | `0.2.2` | MIT OR Apache-2.0 | crates.io | `ce6e4c961d6cd6c9…` |
+| `ctr` | `0.10.1` | MIT OR Apache-2.0 | crates.io | `baaca1c4b2370925…` |
 | `ctr` | `0.9.2` | MIT OR Apache-2.0 | crates.io | `0369ee1ad6718345…` |
 | `ctutils` | `0.4.8` | Apache-2.0 OR MIT | crates.io | `261af4dc7a06ea8a…` |
-| `curve25519-dalek` | `4.1.3` | BSD-3-Clause | crates.io | `97fb8b7c4503de7d…` |
+| `curve25519-dalek` | `5.1.0` | BSD-3-Clause | crates.io | `94c1aa5a9b7626ed…` |
 | `curve25519-dalek-derive` | `0.1.1` | MIT/Apache-2.0 | crates.io | `f46882e17999c6cc…` |
 | `dbus` | `0.9.12` | Apache-2.0/MIT | crates.io | `3ab69f03cc8c4340…` |
 | `dbus-secret-service` | `4.1.0` | MIT OR Apache-2.0 | crates.io | `708b509edf7889e5…` |
 | `der` | `0.8.3` | Apache-2.0 OR MIT | crates.io | `6a996a108feb8b42…` |
 | `digest` | `0.10.7` | MIT OR Apache-2.0 | crates.io | `9ed9a281f7bc9b75…` |
 | `digest` | `0.11.3` | MIT OR Apache-2.0 | crates.io | `f1dd6dbb58419379…` |
+| `ecdsa` | `0.17.0` | Apache-2.0 OR MIT | crates.io | `c0681a4fc24c7670…` |
+| `elliptic-curve` | `0.14.3` | Apache-2.0 OR MIT | crates.io | `900f37e7e18d74a2…` |
 | `endi` | `1.1.1` | MIT | crates.io | `66b7e2430c6dff6a…` |
 | `enumflags2` | `0.7.12` | MIT OR Apache-2.0 | crates.io | `1027f7680c853e05…` |
 | `enumflags2_derive` | `0.7.12` | MIT OR Apache-2.0 | crates.io | `67c78a4d8fdf9953…` |
@@ -92,13 +108,14 @@
 | `event-listener` | `5.4.2` | Apache-2.0 OR MIT | crates.io | `5a23add41df15621…` |
 | `event-listener-strategy` | `0.5.4` | Apache-2.0 OR MIT | crates.io | `8be9f3dfaaffdae2…` |
 | `fastrand` | `2.5.0` | Apache-2.0 OR MIT | crates.io | `da7c62ceae207dd3…` |
-| `fiat-crypto` | `0.2.9` | MIT OR Apache-2.0 OR BSD-1-Clause | crates.io | `28dea519a9695b99…` |
+| `ff` | `0.14.0` | MIT/Apache-2.0 | crates.io | `a1f686ab92a9fb0e…` |
+| `fiat-crypto` | `0.3.0` | MIT OR Apache-2.0 OR BSD-1-Clause | crates.io | `64cd1e32ddd35006…` |
 | `find-msvc-tools` | `0.1.16` | MIT OR Apache-2.0 | crates.io | `3e44f110d1777dc6…` |
 | `foreign-types` | `0.3.2` | MIT/Apache-2.0 | crates.io | `f6f339eb8adc052c…` |
 | `foreign-types-shared` | `0.1.1` | MIT/Apache-2.0 | crates.io | `00b0228411908ca8…` |
 | `futures-core` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `92d699e522242e69…` |
 | `futures-io` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `53c0fa8157de1303…` |
-| `futures-lite` | `2.6.1` | Apache-2.0 OR MIT | crates.io | `f78e10609fe0e0b3…` |
+| `futures-lite` | `2.7.0` | Apache-2.0 OR MIT | crates.io | `28aadd44bf60a243…` |
 | `futures-macro` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `9fb9654ba8355388…` |
 | `futures-sink` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `1944426bf7d03f1d…` |
 | `futures-task` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `cd417de3d1d015fc…` |
@@ -107,15 +124,20 @@
 | `getrandom` | `0.2.12` | MIT OR Apache-2.0 | crates.io | `190092ea65766703…` |
 | `getrandom` | `0.4.3` | MIT OR Apache-2.0 | crates.io | `300e883d756b2e4e…` |
 | `ghash` | `0.5.1` | Apache-2.0 OR MIT | crates.io | `f0d8a4362ccb29cb…` |
+| `ghash` | `0.6.0` | Apache-2.0 OR MIT | crates.io | `2eecf2d5dc9b66b7…` |
+| `group` | `0.14.0` | MIT/Apache-2.0 | crates.io | `7fd1a1c7a5206c5b…` |
 | `hashbrown` | `0.17.2` | MIT OR Apache-2.0 | crates.io | `735eaa21a6a5ffb2…` |
 | `hermit-abi` | `0.5.3` | MIT OR Apache-2.0 | crates.io | `e17592d60ebacc7d…` |
 | `hex` | `0.4.3` | MIT OR Apache-2.0 | crates.io | `7f24254aa9a54b5c…` |
 | `hkdf` | `0.12.4` | MIT OR Apache-2.0 | crates.io | `7b5f8eb2ad728638…` |
+| `hkdf` | `0.13.0` | MIT OR Apache-2.0 | crates.io | `4aaa26c720c68b86…` |
 | `hmac` | `0.12.1` | MIT OR Apache-2.0 | crates.io | `6c49c37c09c17a53…` |
-| `hybrid-array` | `0.2.0-rc.9` | MIT OR Apache-2.0 | crates.io | `4d306b679262030a…` |
+| `hmac` | `0.13.0` | MIT OR Apache-2.0 | crates.io | `6303bc9732ae41b0…` |
+| `hybrid-array` | `0.2.3` | MIT OR Apache-2.0 | crates.io | `f2d35805454dc9f8…` |
 | `hybrid-array` | `0.4.15` | MIT OR Apache-2.0 | crates.io | `27f864f10dfb5672…` |
 | `indexmap` | `2.14.2` | Apache-2.0 OR MIT | crates.io | `cc4e190f5d26ca70…` |
 | `inout` | `0.1.4` | MIT OR Apache-2.0 | crates.io | `879f10e63c20629e…` |
+| `inout` | `0.2.6` | MIT OR Apache-2.0 | crates.io | `3a580c13f0ffc335…` |
 | `keccak` | `0.1.6` | Apache-2.0 OR MIT | crates.io | `cb26cec98cce3a3d…` |
 | `keccak` | `0.2.2` | Apache-2.0 OR MIT | crates.io | `d8f198d1db720e49…` |
 | `kem` | `0.3.0-pre.0` | Apache-2.0 OR MIT | crates.io | `2b8645470337db67…` |
@@ -144,25 +166,34 @@
 | `openssl-src` | `300.6.1+3.6.3` | MIT/Apache-2.0 | crates.io | `46eb8fb9fb3b61ce…` |
 | `openssl-sys` | `0.9.118` | MIT | crates.io | `19c413d6ec9ebaf5…` |
 | `ordered-stream` | `0.2.0` | MIT OR Apache-2.0 | crates.io | `9aa2b01e1d916879…` |
+| `p256` | `0.14.0` | Apache-2.0 OR MIT | crates.io | `d2c9239b2dbc807a…` |
 | `parking` | `2.2.1` | Apache-2.0 OR MIT | crates.io | `f38d5652c16fde51…` |
 | `password-hash` | `0.5.0` | MIT OR Apache-2.0 | crates.io | `346f04948ba92c43…` |
-| `pin-project-lite` | `0.2.18` | Apache-2.0 OR MIT | crates.io | `c938015719552d66…` |
+| `pin-project-lite` | `0.2.19` | Apache-2.0 OR MIT | crates.io | `f120c8d5021b34ab…` |
 | `piper` | `0.2.5` | MIT OR Apache-2.0 | crates.io | `c835479a4443ded3…` |
 | `pkcs8` | `0.11.0` | Apache-2.0 OR MIT | crates.io | `451913da69c775a5…` |
 | `pkg-config` | `0.3.34` | MIT OR Apache-2.0 | crates.io | `f6b464fbc74e149a…` |
 | `polling` | `3.11.0` | Apache-2.0 OR MIT | crates.io | `5d0e4f59085d47d8…` |
 | `poly1305` | `0.8.0` | Apache-2.0 OR MIT | crates.io | `8159bd90725d2df4…` |
+| `poly1305` | `0.9.1` | Apache-2.0 OR MIT | crates.io | `6e2d0073b2970414…` |
 | `polyval` | `0.6.2` | Apache-2.0 OR MIT | crates.io | `9d1fe60d06143b24…` |
+| `polyval` | `0.7.3` | Apache-2.0 OR MIT | crates.io | `f0fa31d631f2b2cb…` |
 | `ppv-lite86` | `0.2.21` | MIT OR Apache-2.0 | crates.io | `85eae3c4ed2f50dc…` |
-| `proc-macro-crate` | `3.2.0` | MIT OR Apache-2.0 | crates.io | `8ecf48c7ca261d60…` |
+| `primefield` | `0.14.0` | Apache-2.0 OR MIT | crates.io | `c555a6e4eb7d4e15…` |
+| `primeorder` | `0.14.0` | Apache-2.0 OR MIT | crates.io | `5c9f42978c78a00e…` |
+| `proc-macro-crate` | `3.5.0` | MIT OR Apache-2.0 | crates.io | `e67ba7e9b2b56446…` |
 | `proc-macro2` | `1.0.107` | MIT OR Apache-2.0 | crates.io | `985e7ec9bb745e6c…` |
 | `quote` | `1.0.47` | MIT OR Apache-2.0 | crates.io | `1fbf4db142a473a8…` |
 | `r-efi` | `6.0.0` | MIT OR Apache-2.0 OR LGPL-2.1-or-later | crates.io | `f8dcc9c7d52a8116…` |
 | `rand` | `0.8.8` | MIT OR Apache-2.0 | crates.io | `e058c7de0b26af77…` |
 | `rand_chacha` | `0.3.1` | MIT OR Apache-2.0 | crates.io | `e6c10a63a0fa3225…` |
+| `rand_core` | `0.10.1` | MIT OR Apache-2.0 | crates.io | `63b8176103e19a26…` |
 | `rand_core` | `0.6.4` | MIT OR Apache-2.0 | crates.io | `ec0be4795e2f6a28…` |
+| `ring` | `0.17.14` | Apache-2.0 AND ISC | crates.io | `a4689e6c2294d81e…` |
 | `rustc_version` | `0.4.1` | MIT OR Apache-2.0 | crates.io | `cfcb3a22ef46e85b…` |
 | `rustix` | `1.1.6` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | crates.io | `e5e76742e5294153…` |
+| `rustversion` | `1.0.23` | MIT OR Apache-2.0 | crates.io | `cf54715a573b99ac…` |
+| `sec1` | `0.8.1` | Apache-2.0 OR MIT | crates.io | `d56d437c2f19203c…` |
 | `secret-service` | `4.0.0` | MIT OR Apache-2.0 | crates.io | `e4d35ad99a181be0…` |
 | `security-framework` | `2.11.1` | MIT OR Apache-2.0 | crates.io | `897b2245f0b511c8…` |
 | `security-framework` | `3.7.0` | MIT OR Apache-2.0 | crates.io | `b7f4bc775c73d9a0…` |
@@ -172,15 +203,17 @@
 | `serde_core` | `1.0.229` | MIT OR Apache-2.0 | crates.io | `67dca2c9c51e58a4…` |
 | `serde_derive` | `1.0.229` | MIT OR Apache-2.0 | crates.io | `e7a5d71263a5a7d4…` |
 | `serde_repr` | `0.1.21` | MIT OR Apache-2.0 | crates.io | `8d3b1629de253c70…` |
+| `serdect` | `0.4.3` | Apache-2.0 OR MIT | crates.io | `66cf8fedced2fcf1…` |
 | `sha1` | `0.10.7` | MIT OR Apache-2.0 | crates.io | `a978451301f4db1d…` |
 | `sha2` | `0.10.8` | MIT OR Apache-2.0 | crates.io | `793db75ad2bcafc3…` |
+| `sha2` | `0.11.0` | MIT OR Apache-2.0 | crates.io | `446ba717509524cb…` |
 | `sha3` | `0.10.8` | MIT OR Apache-2.0 | crates.io | `75872d278a8f37ef…` |
 | `shake` | `0.1.0` | MIT OR Apache-2.0 | crates.io | `09057cb2149ad4cb…` |
 | `shlex` | `2.0.1` | MIT OR Apache-2.0 | crates.io | `f8fadd59c855ef20…` |
 | `signal-hook-registry` | `1.4.8` | MIT OR Apache-2.0 | crates.io | `c4db69cba1110aff…` |
 | `signature` | `3.0.0` | Apache-2.0 OR MIT | crates.io | `28d567dcbaf0049c…` |
 | `slab` | `0.4.12` | MIT | crates.io | `0c790de23124f9ab…` |
-| `snow` | `0.9.6` | Apache-2.0 OR MIT | crates.io | `850948bee068e713…` |
+| `snow` | `0.10.2` | Apache-2.0 OR MIT | crates.io | `dd7f01aca7063954…` |
 | `spki` | `0.8.1` | Apache-2.0 OR MIT | crates.io | `7ef958a98b9d5da2…` |
 | `sponge-cursor` | `0.1.0` | MIT OR Apache-2.0 | crates.io | `3a0219bd7d979d58…` |
 | `static_assertions` | `1.1.0` | MIT OR Apache-2.0 | crates.io | `a2eb9349b6444b32…` |
@@ -188,8 +221,9 @@
 | `syn` | `2.0.119` | MIT OR Apache-2.0 | crates.io | `872831b642d1a079…` |
 | `syn` | `3.0.10` | MIT OR Apache-2.0 | crates.io | `4ae9ccbea3a7b0b0…` |
 | `tempfile` | `3.27.0` | MIT OR Apache-2.0 | crates.io | `32497e9a4c7b3853…` |
-| `toml_datetime` | `0.6.11` | MIT OR Apache-2.0 | crates.io | `22cddaf88f4fbc13…` |
-| `toml_edit` | `0.22.24` | MIT OR Apache-2.0 | crates.io | `17b4795ff5edd201…` |
+| `toml_datetime` | `1.1.3+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `173f25c883cd2176…` |
+| `toml_edit` | `0.25.21+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `88497dab46de5bf3…` |
+| `toml_parser` | `1.1.7+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `0bb28d6e049a9766…` |
 | `tracing` | `0.1.44` | MIT | crates.io | `63e71662fa4b2a2c…` |
 | `tracing-attributes` | `0.1.31` | MIT | crates.io | `7490cfa5ec963746…` |
 | `tracing-core` | `0.1.36` | MIT | crates.io | `db97caf9d906fbde…` |
@@ -197,6 +231,8 @@
 | `uds_windows` | `1.2.1` | MIT | crates.io | `f2f6fb2847f6742c…` |
 | `unicode-ident` | `1.0.27` | (MIT OR Apache-2.0) AND Unicode-3.0 | crates.io | `a2c754d6c33795a1…` |
 | `universal-hash` | `0.5.1` | MIT OR Apache-2.0 | crates.io | `fc1de2c688dc1530…` |
+| `universal-hash` | `0.6.1` | MIT OR Apache-2.0 | crates.io | `f4987bdc12753382…` |
+| `untrusted` | `0.9.0` | ISC | crates.io | `8ecb6da28b8a351d…` |
 | `vcpkg` | `0.2.15` | MIT/Apache-2.0 | crates.io | `accd4ea62f7bb7a8…` |
 | `version_check` | `0.9.5` | MIT/Apache-2.0 | crates.io | `0b928f33d975fc6a…` |
 | `wasi` | `0.11.1+wasi-snapshot-preview1` | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | crates.io | `ccf3ec651a847eb0…` |
@@ -213,8 +249,9 @@
 | `windows_x86_64_gnu` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `147a5c80aabfbf0c…` |
 | `windows_x86_64_gnullvm` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `24d5b23dc4174126…` |
 | `windows_x86_64_msvc` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `589f6da84c646204…` |
-| `winnow` | `0.7.15` | MIT | crates.io | `df79d97927682d2f…` |
-| `x25519-dalek` | `2.0.1` | BSD-3-Clause | crates.io | `c7e468321c81fb07…` |
+| `winnow` | `1.0.5` | MIT | crates.io | `8c3b93199df0ab87…` |
+| `wnaf` | `0.14.1` | Apache-2.0 OR MIT | crates.io | `795ca18b3fdb5e62…` |
+| `x25519-dalek` | `3.0.0` | BSD-3-Clause | crates.io | `e7e8131a03190127…` |
 | `xdg-home` | `1.3.0` | MIT | crates.io | `ec1cdab258fb55c0…` |
 | `zbus` | `4.4.0` | MIT | crates.io | `bb97012beadd29e6…` |
 | `zbus_macros` | `4.4.0` | MIT | crates.io | `267db9407081e90b…` |
@@ -222,7 +259,7 @@
 | `zerocopy` | `0.8.66` | BSD-2-Clause OR Apache-2.0 OR MIT | crates.io | `cba8a86aee14fc8c…` |
 | `zerocopy-derive` | `0.8.66` | BSD-2-Clause OR Apache-2.0 OR MIT | crates.io | `f89bca3b96ceb3cf…` |
 | `zeroize` | `1.8.2` | Apache-2.0 OR MIT | crates.io | `b97154e67e32c854…` |
-| `zeroize_derive` | `1.4.2` | Apache-2.0 OR MIT | crates.io | `ce36e65b0d2999d2…` |
+| `zeroize_derive` | `1.5.0` | Apache-2.0 OR MIT | crates.io | `3c50655cbb0fe3fc…` |
 | `zvariant` | `4.2.0` | MIT | crates.io | `2084290ab9a1c471…` |
 | `zvariant_derive` | `4.2.0` | MIT | crates.io | `73e2ba546bda683a…` |
 | `zvariant_utils` | `2.1.0` | MIT | crates.io | `c51bcff7cc3dbb50…` |

@@ -8,4 +8,4 @@ repository.workspace = true
 description = "High-level Rust API for AegisCrypt file encryption."
 
 [dependencies]
-aegis-file = { path = "../aegis-file" }
+aegis-file.workspace = true

@@ -2,6 +2,9 @@
 /target/
 **/*.rs.bk
 /.cargo
+!/.cargo/
+/.cargo/*
+!/.cargo/config.toml
 # Editor & OS
 .DS_Store
 Thumbs.db

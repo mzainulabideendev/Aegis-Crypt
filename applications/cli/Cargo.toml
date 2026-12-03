@@ -12,5 +12,5 @@ name = "aegis"
 path = "src/main.rs"
 
 [dependencies]
-aegis-sdk = { path = "../../crates/aegis-sdk" }
+aegis-sdk.workspace = true
 zeroize.workspace = true

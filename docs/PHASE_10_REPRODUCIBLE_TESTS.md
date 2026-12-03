@@ -11,7 +11,7 @@
 
 ## Prerequisites
 
-- Rust stable with `cargo` (validated with 1.100.1; MSRV is 1.75).
+- Rust stable with `cargo` (validated with 1.100.1; current MSRV is 1.87).
 - Run from the repository root.
 - On Windows, add Cargo to `PATH` if it is not already there, for example:
   `$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"`.
