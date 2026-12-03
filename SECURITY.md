@@ -9,7 +9,8 @@ in scope, and what you can realistically expect.
 | Version | Supported | Notes |
 |---|---|---|
 | `main` (pre-release) | Best effort | Development branch; no stability or security guarantee |
-| Any tagged release | **None yet** | No release has passed the gates in `docs/ROADMAP.md` |
+| `1.0.0-rc.1` | **Not published** | Local release-preparation version only; no artifacts or packages exist |
+| Any published release | **None** | No release has passed the gates in `release/RELEASE_GATES.md` |
 
 There is no production-supported version. Security fixes are applied to `main`
 until a release process exists.

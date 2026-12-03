@@ -1,0 +1,39 @@
+name: Release target validation (no publishing)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-target-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: ${{ matrix.os }} CLI build and workspace tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Verify formatting
+        run: cargo fmt --all -- --check
+      - name: Build release CLI
+        run: cargo build --locked --release -p aegis-cli
+      - name: Run workspace tests
+        run: cargo test --locked --workspace --all-features
+      - name: CLI help and version smoke checks
+        shell: bash
+        run: |
+          cargo run --locked --release -p aegis-cli -- --help
+          cargo run --locked --release -p aegis-cli -- --version
+
+# This workflow validates source builds only. It does not sign, package,
+# publish, or grant production support to any target.

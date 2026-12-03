@@ -11,7 +11,8 @@
   API and language bindings; review, platform testing, and release gates pending);
   requested experimental prototype track blocked (no approved candidate);
   requested Phase 10 security-validation suite present (audit and dynamic
-  campaigns pending)
+  campaigns pending); requested Phase 12 release-preparation work present but
+  production release remains blocked
 - **Date:** 2026-12-03
 - **Principle:** no phase begins until the previous phase's exit criteria are met
   and the next step is approved (see [`ADR-0007`](adr/ADR-0007-docs-first-phase-gates.md)).
@@ -35,6 +36,7 @@ yet.
 | 7 | Language SDKs | Not started |
 | Requested 8 | Public developer platform | **Implementation draft present; no packages published; review and compatibility gates pending** |
 | Requested 10 | Security validation and adversarial testing | **Validation suite present; dynamic campaigns and independent review pending** |
+| Requested 12 | Controlled public production release | **Release process prepared; no production release approved or published** |
 | 8 | Applications | Not started |
 | 9 | Audit and release readiness | Not started |
 | 10 | 1.0 release | Not started |
@@ -162,6 +164,25 @@ verified. Fuzzing campaigns and dynamic memory-safety runs remain unexecuted, an
 local advisory scans were unavailable. The requested milestone stops here; the
 next action is external engagement, not further self-approval. The project remains
 unreleased, unaudited, and **not production-ready**.
+
+### Requested Phase 12 — Controlled Public Production Release
+
+The requested Phase 12 adds release-gate documentation, a versioned provider
+policy, a platform evidence matrix, user/install/CLI/migration guidance, issue
+forms, a fail-closed evidence completeness checker, and a manual
+cross-platform source-validation workflow that does not publish artifacts.
+The repository is already public source. The local `1.0.0-rc.1` version is not
+tagged or published.
+
+The phase's **production release gate is blocked**: no provider profile or
+specification is independently approved; the latest public CI run has lint,
+MSRV, and dependency-tool failures; platform release packages, signed artifacts,
+independent reproducibility, and required sign-offs do not exist. No SDK package
+or CLI distribution is eligible. Refer to
+[`../release/RELEASE_GATES.md`](../release/RELEASE_GATES.md),
+[`../release/EVIDENCE.json`](../release/EVIDENCE.json), and the
+[`PHASE_12_RELEASE_READINESS_REPORT.md`](PHASE_12_RELEASE_READINESS_REPORT.md).
+This phase does not claim or create a production release.
 
 ### Note on pre-existing scaffolding
 

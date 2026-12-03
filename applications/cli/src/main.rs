@@ -16,6 +16,17 @@ fn main() -> ExitCode {
 fn run() -> Result<(), String> {
     let mut args = env::args_os().skip(1);
     let command = args.next().ok_or_else(usage)?;
+    match command.to_str() {
+        Some("-h" | "--help" | "help") => {
+            println!("{}", usage());
+            return Ok(());
+        }
+        Some("-V" | "--version" | "version") => {
+            println!("aegis {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
+        _ => {}
+    }
     let input = args.next().ok_or_else(usage)?;
     let output = args.next().ok_or_else(usage)?;
     if args.next().is_some() {
@@ -68,5 +79,19 @@ fn password_bytes(value: OsString) -> Result<Vec<u8>, String> {
 }
 
 fn usage() -> String {
-    "usage: AEGIS_PASSWORD=<secret> aegis <encrypt|decrypt> <input> <output>".to_owned()
+    format!(
+        "aegis {version}\n\
+         Controlled-release file encryption CLI (password profile, single file).\n\
+         \n\
+         usage:\n\
+         \x20 AEGIS_PASSWORD=<secret> aegis encrypt <input> <output>\n\
+         \x20 AEGIS_PASSWORD=<secret> aegis decrypt <input> <output>\n\
+         \x20 aegis --version\n\
+         \x20 aegis --help\n\
+         \n\
+         The destination must not already exist. This release candidate has not\n\
+         passed independent security review; do not use it for irreplaceable data.\n\
+         See docs/USER_GUIDE.md and docs/SUPPORT_MATRIX.md.",
+        version = env!("CARGO_PKG_VERSION")
+    )
 }

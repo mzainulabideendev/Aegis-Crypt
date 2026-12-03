@@ -256,8 +256,10 @@ def main() -> int:
         return 0
 
     SBOM_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SBOM_PATH.write_text(sbom, encoding="utf-8")
-    INVENTORY_PATH.write_text(inventory, encoding="utf-8")
+    with SBOM_PATH.open("w", encoding="utf-8", newline="\n") as sbom_file:
+        sbom_file.write(sbom)
+    with INVENTORY_PATH.open("w", encoding="utf-8", newline="\n") as inventory_file:
+        inventory_file.write(inventory)
     print(f"wrote {SBOM_PATH.relative_to(ROOT)}")
     print(f"wrote {INVENTORY_PATH.relative_to(ROOT)}")
     return 0

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/mzainulabideendev/Aegis-Crypt/security/advisories/new
+    about: Do not create a public issue for vulnerabilities. See SECURITY.md.
+  - name: Read current limitations and support status
+    url: https://github.com/mzainulabideendev/Aegis-Crypt/blob/main/docs/LIMITATIONS.md
+    about: No AegisCrypt release is currently production-supported.

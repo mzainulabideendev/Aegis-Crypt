@@ -25,7 +25,6 @@ pub struct KeyringProtector;
 
 impl KeyringProtector {
     /// Creates a protector.
-    #[must_use]
     pub const fn new() -> Result<Self, KeyStoreError> {
         Ok(Self)
     }

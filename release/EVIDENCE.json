@@ -1,0 +1,20 @@
+{
+  "release": "1.0.0-rc.1",
+  "decision": "blocked",
+  "published": false,
+  "gates": [
+    { "id": "stable-specifications", "status": "blocked", "evidence": null },
+    { "id": "production-provider-review", "status": "blocked", "evidence": null },
+    { "id": "independent-cryptographic-review", "status": "blocked", "evidence": null },
+    { "id": "independent-application-security-review", "status": "blocked", "evidence": null },
+    { "id": "findings-remediation-and-verification", "status": "blocked", "evidence": null },
+    { "id": "fuzzing-and-dynamic-memory-safety", "status": "blocked", "evidence": null },
+    { "id": "ci-msrv-audit-and-license-gates", "status": "blocked", "evidence": null },
+    { "id": "platform-packages-and-runtime-tests", "status": "blocked", "evidence": null },
+    { "id": "sdk-install-upgrade-recovery-and-interop", "status": "blocked", "evidence": null },
+    { "id": "independent-reproducible-build", "status": "blocked", "evidence": null },
+    { "id": "signed-artifacts-and-provenance", "status": "blocked", "evidence": null },
+    { "id": "license-authority-confirmation", "status": "blocked", "evidence": null },
+    { "id": "required-release-signoff", "status": "blocked", "evidence": null }
+  ]
+}

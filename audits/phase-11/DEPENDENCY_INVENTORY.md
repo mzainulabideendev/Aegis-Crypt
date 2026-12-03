@@ -14,28 +14,28 @@
 > Advisory and license status must come from `cargo-audit` and
 > `cargo-deny`; those results are not fabricated here.
 
-- Resolved packages: **205**
+- Resolved packages: **204**
 - Workspace packages: **13**
-- Registry packages: **192**
+- Registry packages: **191**
 
 ## Packages
 
 | Package | Version | License | Source | SHA-256 (lockfile) |
 |---|---|---|---|---|
 | `aead` | `0.5.2` | MIT OR Apache-2.0 | crates.io | `d122413f284cf2d6…` |
-| `aegis-cli` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-core` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-ffi` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-file` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-format` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-kdf` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-kem` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-keymanager` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-message` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-primitives` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-sdk` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-security-tests` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
-| `aegis-stream` | `0.1.0` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-cli` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-core` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-ffi` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-file` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-format` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-kdf` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-kem` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-keymanager` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-message` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-primitives` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-sdk` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-security-tests` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
+| `aegis-stream` | `1.0.0-rc.1` | MIT OR Apache-2.0 | workspace | — |
 | `aes` | `0.8.4` | MIT OR Apache-2.0 | crates.io | `b169f7a6d4742236…` |
 | `aes-gcm` | `0.10.3` | Apache-2.0 OR MIT | crates.io | `831010a0f742e120…` |
 | `argon2` | `0.5.0` | MIT OR Apache-2.0 | crates.io | `95c2fcf79ad1932a…` |
@@ -154,7 +154,7 @@
 | `poly1305` | `0.8.0` | Apache-2.0 OR MIT | crates.io | `8159bd90725d2df4…` |
 | `polyval` | `0.6.2` | Apache-2.0 OR MIT | crates.io | `9d1fe60d06143b24…` |
 | `ppv-lite86` | `0.2.21` | MIT OR Apache-2.0 | crates.io | `85eae3c4ed2f50dc…` |
-| `proc-macro-crate` | `3.5.0` | MIT OR Apache-2.0 | crates.io | `e67ba7e9b2b56446…` |
+| `proc-macro-crate` | `3.2.0` | MIT OR Apache-2.0 | crates.io | `8ecf48c7ca261d60…` |
 | `proc-macro2` | `1.0.107` | MIT OR Apache-2.0 | crates.io | `985e7ec9bb745e6c…` |
 | `quote` | `1.0.47` | MIT OR Apache-2.0 | crates.io | `1fbf4db142a473a8…` |
 | `r-efi` | `6.0.0` | MIT OR Apache-2.0 OR LGPL-2.1-or-later | crates.io | `f8dcc9c7d52a8116…` |
@@ -188,9 +188,8 @@
 | `syn` | `2.0.119` | MIT OR Apache-2.0 | crates.io | `872831b642d1a079…` |
 | `syn` | `3.0.10` | MIT OR Apache-2.0 | crates.io | `4ae9ccbea3a7b0b0…` |
 | `tempfile` | `3.27.0` | MIT OR Apache-2.0 | crates.io | `32497e9a4c7b3853…` |
-| `toml_datetime` | `1.1.3+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `173f25c883cd2176…` |
-| `toml_edit` | `0.25.21+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `88497dab46de5bf3…` |
-| `toml_parser` | `1.1.7+spec-1.1.0` | MIT OR Apache-2.0 | crates.io | `0bb28d6e049a9766…` |
+| `toml_datetime` | `0.6.11` | MIT OR Apache-2.0 | crates.io | `22cddaf88f4fbc13…` |
+| `toml_edit` | `0.22.24` | MIT OR Apache-2.0 | crates.io | `17b4795ff5edd201…` |
 | `tracing` | `0.1.44` | MIT | crates.io | `63e71662fa4b2a2c…` |
 | `tracing-attributes` | `0.1.31` | MIT | crates.io | `7490cfa5ec963746…` |
 | `tracing-core` | `0.1.36` | MIT | crates.io | `db97caf9d906fbde…` |
@@ -214,7 +213,7 @@
 | `windows_x86_64_gnu` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `147a5c80aabfbf0c…` |
 | `windows_x86_64_gnullvm` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `24d5b23dc4174126…` |
 | `windows_x86_64_msvc` | `0.52.6` | MIT OR Apache-2.0 | crates.io | `589f6da84c646204…` |
-| `winnow` | `1.0.5` | MIT | crates.io | `8c3b93199df0ab87…` |
+| `winnow` | `0.7.15` | MIT | crates.io | `df79d97927682d2f…` |
 | `x25519-dalek` | `2.0.1` | BSD-3-Clause | crates.io | `c7e468321c81fb07…` |
 | `xdg-home` | `1.3.0` | MIT | crates.io | `ec1cdab258fb55c0…` |
 | `zbus` | `4.4.0` | MIT | crates.io | `bb97012beadd29e6…` |

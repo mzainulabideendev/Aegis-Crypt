@@ -1,0 +1,73 @@
+# Changelog
+
+All notable public changes to AegisCrypt are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html) for the code release,
+with independent versions for the file format and SDK API.
+
+The release classification in each entry is normative. A **release candidate**
+is not a general-availability (GA) release or a production-readiness claim. See
+[`release/RELEASE_GATES.md`](release/RELEASE_GATES.md) and
+[`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md).
+
+## 1.0.0-rc.1 — unpublished release preparation (2026-12-03)
+
+**Classification:** proposed release candidate; not tagged or published.
+**Audit status:** no independent audit has occurred. **Production approval:** not
+granted. The current release gate is blocked; this entry is not an announcement
+of downloadable artifacts or supported packages.
+
+### Added
+
+- Phase 12 release controls and documentation: release gates, platform matrix,
+  release verification guidance, staged rollout/rollback procedure, user,
+  installation, CLI, migration, and limitations guides.
+- A production-provider policy explicitly stating that no provider profile is
+  approved for production use.
+- Fail-closed release-evidence completeness checker, manual cross-platform CLI
+  build/test workflow (no artifact publication), issue forms, and dependency
+  update configuration.
+- `aegis --version` and `aegis --help`.
+
+### Changed
+
+- Workspace draft version changed to `1.0.0-rc.1`; this is not a stable API,
+  file-format, or production-support declaration.
+- Locked transitive dependency versions now preserve the declared Rust 1.75
+  MSRV for the checked host; Linux MSRV CI validation remains required.
+- Updated release gate tool versions and corrected an unnecessary `must_use`
+  lint in key-manager platform setup.
+
+### Validation status
+
+- See [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md)
+  for exact local commands and public CI evidence.
+- The latest public CI run examined for this preparation is not green; passing
+  jobs do not override the failed lint, MSRV, and dependency-tool jobs.
+
+### Not claimed
+
+- No independent cryptographic or application-security review.
+- No completed coverage-guided fuzzing campaign or dynamic memory-safety run.
+- No independent reproduction or independent signing-identity attestation.
+- No FIPS 140, Common Criteria, ISO, or other certification.
+- No published release, signed package, CLI distribution, or SDK package.
+- No validated production platform package.
+- No production approval for the custom X25519 + ML-KEM-768 combiner.
+- No post-quantum guarantee for the Noise messaging profile.
+- No absolute security guarantee of any kind.
+
+### Known limitations
+
+See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and
+[`audits/phase-11/KNOWN_LIMITATIONS.md`](audits/phase-11/KNOWN_LIMITATIONS.md).
+Do not use this unreleased build for important data.
+
+## [0.1.0] - Unreleased development draft
+
+Initial workspace implementation drafts: core identifiers and secret handling,
+reviewed AEAD/hash/KDF/KEM wrappers, file and folder encryption, key management,
+streaming and Noise messaging drafts, the Rust SDK facade, the C ABI, and source
+bindings for .NET, Python, Kotlin, Swift, and C++. This version was never
+published as a package or binary release.
+

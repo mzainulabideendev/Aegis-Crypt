@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a non-security bug in the unreleased development source
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include passwords, keys, plaintext, personal data, or sensitive encrypted files. For vulnerabilities, use the private security advisory link instead."
+  - type: input
+    id: version
+    attributes:
+      label: Commit or source version
+      description: Include the commit hash or `aegis --version`.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and toolchain
+      description: OS, architecture, Rust/.NET version, and whether this was a local source build.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Use synthetic disposable data only; redact all secrets and local personal paths.
+    validations:
+      required: true

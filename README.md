@@ -44,6 +44,13 @@ individuals, developers, businesses, and organizations.
 > AegisCrypt is **not production-ready**, has **not been independently audited**,
 > and does **not** implement any original encryption algorithm. Do not protect
 > real data with it yet.
+>
+> The requested Phase 12 release-preparation work adds operational gates and
+> documentation only: `1.0.0-rc.1` is an unpublished preparation version, no
+> production provider is approved, and no release artifacts or SDK packages are
+> available. See
+> [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md)
+> and [`release/RELEASE_GATES.md`](release/RELEASE_GATES.md).
 
 ---
 
@@ -118,7 +125,8 @@ AegisCrypt aims to provide a reliable cryptographic platform for:
 | C++17 | SDK source over C ABI | Not validated |
 
 No platform is currently supported for production use. See
-[`docs/ROADMAP.md`](docs/ROADMAP.md) for the delivery gates.
+[`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md) and
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for current evidence and delivery gates.
 
 ## Security positioning
 
@@ -220,6 +228,16 @@ supported, audited, or safe to deploy.
 | [`docs/PHASE_10_VULNERABILITY_REGISTER.md`](docs/PHASE_10_VULNERABILITY_REGISTER.md) | Phase 10 findings, severity, remediation, and retest state |
 | [`docs/PHASE_10_REPRODUCIBLE_TESTS.md`](docs/PHASE_10_REPRODUCIBLE_TESTS.md) | Phase 10 commands, environment, and expected results for retesting |
 | [`docs/PHASE_11_AUDIT_PREPARATION_REPORT.md`](docs/PHASE_11_AUDIT_PREPARATION_REPORT.md) | Phase 11 audit-preparation summary, remediation, and blockers |
+| [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md) | Phase 12 release-readiness evidence and decision |
+| [`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md) | Validated support status (currently no production-supported platform) |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Current cryptographic, product, and platform limitations |
+| [`docs/INSTALLATION.md`](docs/INSTALLATION.md) | Installation status (no signed packages available) |
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Development-only user guidance |
+| [`docs/CLI_REFERENCE.md`](docs/CLI_REFERENCE.md) | Current development CLI reference |
+| [`docs/MIGRATION.md`](docs/MIGRATION.md) | Draft-version and future migration policy |
+| [`specifications/SPECIFICATION_STATUS.md`](specifications/SPECIFICATION_STATUS.md) | Specification lifecycle and current draft status |
+| [`specifications/PRODUCTION_PROVIDER_POLICY.md`](specifications/PRODUCTION_PROVIDER_POLICY.md) | Provider allowlisting and promotion policy |
+| [`release/`](release/README.md) | Controlled release gates, verification, platform status, and rollback |
 | [`audits/phase-11/README.md`](audits/phase-11/README.md) | Independent-review preparation package index; no audit has occurred |
 | [`audits/phase-11/AUDIT_SCOPE.md`](audits/phase-11/AUDIT_SCOPE.md) | Review scope, components, questions, and exclusions |
 | [`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md) | Explicit release blockers and current state |

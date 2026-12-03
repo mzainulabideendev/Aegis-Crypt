@@ -30,7 +30,7 @@
       "version": "0.5.2"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-cli@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-cli@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -47,12 +47,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-cli@0.1.0",
+      "purl": "pkg:cargo/aegis-cli@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-core@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-core@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -69,12 +69,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-core@0.1.0",
+      "purl": "pkg:cargo/aegis-core@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-ffi@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-ffi@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -91,12 +91,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-ffi@0.1.0",
+      "purl": "pkg:cargo/aegis-ffi@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-file@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-file@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -113,12 +113,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-file@0.1.0",
+      "purl": "pkg:cargo/aegis-file@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-format@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-format@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -135,12 +135,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-format@0.1.0",
+      "purl": "pkg:cargo/aegis-format@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-kdf@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-kdf@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -157,12 +157,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-kdf@0.1.0",
+      "purl": "pkg:cargo/aegis-kdf@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-kem@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-kem@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -179,12 +179,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-kem@0.1.0",
+      "purl": "pkg:cargo/aegis-kem@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-keymanager@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-keymanager@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -201,12 +201,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-keymanager@0.1.0",
+      "purl": "pkg:cargo/aegis-keymanager@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-message@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-message@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -223,12 +223,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-message@0.1.0",
+      "purl": "pkg:cargo/aegis-message@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-primitives@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-primitives@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -245,12 +245,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-primitives@0.1.0",
+      "purl": "pkg:cargo/aegis-primitives@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-sdk@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-sdk@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -267,12 +267,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-sdk@0.1.0",
+      "purl": "pkg:cargo/aegis-sdk@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-security-tests@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-security-tests@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -289,12 +289,12 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-security-tests@0.1.0",
+      "purl": "pkg:cargo/aegis-security-tests@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
-      "bom-ref": "pkg:cargo/aegis-stream@0.1.0",
+      "bom-ref": "pkg:cargo/aegis-stream@1.0.0-rc.1",
       "licenses": [
         {
           "expression": "MIT OR Apache-2.0"
@@ -311,9 +311,9 @@
           "value": "true"
         }
       ],
-      "purl": "pkg:cargo/aegis-stream@0.1.0",
+      "purl": "pkg:cargo/aegis-stream@1.0.0-rc.1",
       "type": "library",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     {
       "bom-ref": "pkg:cargo/aes@0.8.4",
@@ -3620,11 +3620,11 @@
       "version": "0.2.21"
     },
     {
-      "bom-ref": "pkg:cargo/proc-macro-crate@3.5.0",
+      "bom-ref": "pkg:cargo/proc-macro-crate@3.2.0",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
+          "content": "8ecf48c7ca261d60b74ab1a7b20da18bede46776b2e55535cb958eb595c5fa7b"
         }
       ],
       "licenses": [
@@ -3643,9 +3643,9 @@
           "value": "false"
         }
       ],
-      "purl": "pkg:cargo/proc-macro-crate@3.5.0",
+      "purl": "pkg:cargo/proc-macro-crate@3.2.0",
       "type": "library",
-      "version": "3.5.0"
+      "version": "3.2.0"
     },
     {
       "bom-ref": "pkg:cargo/proc-macro2@1.0.107",
@@ -4572,11 +4572,11 @@
       "version": "3.27.0"
     },
     {
-      "bom-ref": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0",
+      "bom-ref": "pkg:cargo/toml_datetime@0.6.11",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
+          "content": "22cddaf88f4fbc13c51aebbf5f8eceb5c7c5a9da2ac40a13519eb5b0a0e8f11c"
         }
       ],
       "licenses": [
@@ -4595,16 +4595,16 @@
           "value": "false"
         }
       ],
-      "purl": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0",
+      "purl": "pkg:cargo/toml_datetime@0.6.11",
       "type": "library",
-      "version": "1.1.3+spec-1.1.0"
+      "version": "0.6.11"
     },
     {
-      "bom-ref": "pkg:cargo/toml_edit@0.25.21%2Bspec-1.1.0",
+      "bom-ref": "pkg:cargo/toml_edit@0.22.24",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
+          "content": "17b4795ff5edd201c7cd6dca065ae59972ce77d1b80fa0a84d94950ece7d1474"
         }
       ],
       "licenses": [
@@ -4623,37 +4623,9 @@
           "value": "false"
         }
       ],
-      "purl": "pkg:cargo/toml_edit@0.25.21%2Bspec-1.1.0",
+      "purl": "pkg:cargo/toml_edit@0.22.24",
       "type": "library",
-      "version": "0.25.21+spec-1.1.0"
-    },
-    {
-      "bom-ref": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0",
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "name": "toml_parser",
-      "properties": [
-        {
-          "name": "aegis:source",
-          "value": "registry+https://github.com/rust-lang/crates.io-index"
-        },
-        {
-          "name": "aegis:workspace",
-          "value": "false"
-        }
-      ],
-      "purl": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0",
-      "type": "library",
-      "version": "1.1.7+spec-1.1.0"
+      "version": "0.22.24"
     },
     {
       "bom-ref": "pkg:cargo/tracing@0.1.44",
@@ -5300,11 +5272,11 @@
       "version": "0.52.6"
     },
     {
-      "bom-ref": "pkg:cargo/winnow@1.0.5",
+      "bom-ref": "pkg:cargo/winnow@0.7.15",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+          "content": "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
         }
       ],
       "licenses": [
@@ -5323,9 +5295,9 @@
           "value": "false"
         }
       ],
-      "purl": "pkg:cargo/winnow@1.0.5",
+      "purl": "pkg:cargo/winnow@0.7.15",
       "type": "library",
-      "version": "1.0.5"
+      "version": "0.7.15"
     },
     {
       "bom-ref": "pkg:cargo/x25519-dalek@2.0.1",
@@ -5667,10 +5639,10 @@
   "dependencies": [
     {
       "dependsOn": [
-        "pkg:cargo/aegis-sdk@0.1.0",
+        "pkg:cargo/aegis-sdk@1.0.0-rc.1",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-cli@0.1.0"
+      "ref": "pkg:cargo/aegis-cli@1.0.0-rc.1"
     },
     {
       "dependsOn": [
@@ -5678,36 +5650,36 @@
         "pkg:cargo/hex@0.4.3",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-core@0.1.0"
+      "ref": "pkg:cargo/aegis-core@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-file@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
+        "pkg:cargo/aegis-file@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-ffi@0.1.0"
+      "ref": "pkg:cargo/aegis-ffi@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-core@0.1.0",
-        "pkg:cargo/aegis-format@0.1.0",
-        "pkg:cargo/aegis-kdf@0.1.0",
-        "pkg:cargo/aegis-kem@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
+        "pkg:cargo/aegis-format@1.0.0-rc.1",
+        "pkg:cargo/aegis-kdf@1.0.0-rc.1",
+        "pkg:cargo/aegis-kem@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
         "pkg:cargo/hex@0.4.3",
         "pkg:cargo/rand_core@0.6.4",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-file@0.1.0"
+      "ref": "pkg:cargo/aegis-file@1.0.0-rc.1"
     },
     {
       "dependsOn": [],
-      "ref": "pkg:cargo/aegis-format@0.1.0"
+      "ref": "pkg:cargo/aegis-format@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-core@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
         "pkg:cargo/argon2@0.5.0",
         "pkg:cargo/getrandom@0.2.12",
         "pkg:cargo/hex@0.4.3",
@@ -5715,44 +5687,44 @@
         "pkg:cargo/sha2@0.10.8",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-kdf@0.1.0"
+      "ref": "pkg:cargo/aegis-kdf@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-core@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
         "pkg:cargo/rand_core@0.6.4",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-kem@0.1.0"
+      "ref": "pkg:cargo/aegis-kem@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-core@0.1.0",
-        "pkg:cargo/aegis-kdf@0.1.0",
-        "pkg:cargo/aegis-kem@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
+        "pkg:cargo/aegis-kdf@1.0.0-rc.1",
+        "pkg:cargo/aegis-kem@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
         "pkg:cargo/hex@0.4.3",
         "pkg:cargo/keyring@3.6.3",
         "pkg:cargo/rand_core@0.6.4",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-keymanager@0.1.0"
+      "ref": "pkg:cargo/aegis-keymanager@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-core@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
         "pkg:cargo/rand_core@0.6.4",
         "pkg:cargo/snow@0.9.6",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-message@0.1.0"
+      "ref": "pkg:cargo/aegis-message@1.0.0-rc.1"
     },
     {
       "dependsOn": [
         "pkg:cargo/aead@0.5.2",
-        "pkg:cargo/aegis-core@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
         "pkg:cargo/aes-gcm@0.10.3",
         "pkg:cargo/chacha20poly1305@0.10.1",
         "pkg:cargo/digest@0.10.7",
@@ -5768,40 +5740,40 @@
         "pkg:cargo/x25519-dalek@2.0.1",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-primitives@0.1.0"
+      "ref": "pkg:cargo/aegis-primitives@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-file@0.1.0"
+        "pkg:cargo/aegis-file@1.0.0-rc.1"
       ],
-      "ref": "pkg:cargo/aegis-sdk@0.1.0"
+      "ref": "pkg:cargo/aegis-sdk@1.0.0-rc.1"
     },
     {
       "dependsOn": [
         "pkg:cargo/aead@0.5.2",
-        "pkg:cargo/aegis-core@0.1.0",
-        "pkg:cargo/aegis-ffi@0.1.0",
-        "pkg:cargo/aegis-file@0.1.0",
-        "pkg:cargo/aegis-format@0.1.0",
-        "pkg:cargo/aegis-kem@0.1.0",
-        "pkg:cargo/aegis-keymanager@0.1.0",
-        "pkg:cargo/aegis-message@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0",
-        "pkg:cargo/aegis-stream@0.1.0",
+        "pkg:cargo/aegis-core@1.0.0-rc.1",
+        "pkg:cargo/aegis-ffi@1.0.0-rc.1",
+        "pkg:cargo/aegis-file@1.0.0-rc.1",
+        "pkg:cargo/aegis-format@1.0.0-rc.1",
+        "pkg:cargo/aegis-kem@1.0.0-rc.1",
+        "pkg:cargo/aegis-keymanager@1.0.0-rc.1",
+        "pkg:cargo/aegis-message@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1",
+        "pkg:cargo/aegis-stream@1.0.0-rc.1",
         "pkg:cargo/aes-gcm@0.10.3",
         "pkg:cargo/chacha20poly1305@0.10.1",
         "pkg:cargo/hex@0.4.3",
         "pkg:cargo/rand_core@0.6.4",
         "pkg:cargo/zeroize@1.8.2"
       ],
-      "ref": "pkg:cargo/aegis-security-tests@0.1.0"
+      "ref": "pkg:cargo/aegis-security-tests@1.0.0-rc.1"
     },
     {
       "dependsOn": [
-        "pkg:cargo/aegis-message@0.1.0",
-        "pkg:cargo/aegis-primitives@0.1.0"
+        "pkg:cargo/aegis-message@1.0.0-rc.1",
+        "pkg:cargo/aegis-primitives@1.0.0-rc.1"
       ],
-      "ref": "pkg:cargo/aegis-stream@0.1.0"
+      "ref": "pkg:cargo/aegis-stream@1.0.0-rc.1"
     },
     {
       "dependsOn": [
@@ -6635,9 +6607,9 @@
     },
     {
       "dependsOn": [
-        "pkg:cargo/toml_edit@0.25.21%2Bspec-1.1.0"
+        "pkg:cargo/toml_edit@0.22.24"
       ],
-      "ref": "pkg:cargo/proc-macro-crate@3.5.0"
+      "ref": "pkg:cargo/proc-macro-crate@3.2.0"
     },
     {
       "dependsOn": [
@@ -6881,25 +6853,16 @@
       "ref": "pkg:cargo/tempfile@3.27.0"
     },
     {
-      "dependsOn": [
-        "pkg:cargo/serde_core@1.0.229"
-      ],
-      "ref": "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0"
+      "dependsOn": [],
+      "ref": "pkg:cargo/toml_datetime@0.6.11"
     },
     {
       "dependsOn": [
         "pkg:cargo/indexmap@2.14.2",
-        "pkg:cargo/toml_datetime@1.1.3%2Bspec-1.1.0",
-        "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0",
-        "pkg:cargo/winnow@1.0.5"
+        "pkg:cargo/toml_datetime@0.6.11",
+        "pkg:cargo/winnow@0.7.15"
       ],
-      "ref": "pkg:cargo/toml_edit@0.25.21%2Bspec-1.1.0"
-    },
-    {
-      "dependsOn": [
-        "pkg:cargo/winnow@1.0.5"
-      ],
-      "ref": "pkg:cargo/toml_parser@1.1.7%2Bspec-1.1.0"
+      "ref": "pkg:cargo/toml_edit@0.22.24"
     },
     {
       "dependsOn": [
@@ -7029,7 +6992,7 @@
       "dependsOn": [
         "pkg:cargo/memchr@2.8.3"
       ],
-      "ref": "pkg:cargo/winnow@1.0.5"
+      "ref": "pkg:cargo/winnow@0.7.15"
     },
     {
       "dependsOn": [
@@ -7078,7 +7041,7 @@
     },
     {
       "dependsOn": [
-        "pkg:cargo/proc-macro-crate@3.5.0",
+        "pkg:cargo/proc-macro-crate@3.2.0",
         "pkg:cargo/proc-macro2@1.0.107",
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/syn@2.0.119",
@@ -7134,7 +7097,7 @@
     },
     {
       "dependsOn": [
-        "pkg:cargo/proc-macro-crate@3.5.0",
+        "pkg:cargo/proc-macro-crate@3.2.0",
         "pkg:cargo/proc-macro2@1.0.107",
         "pkg:cargo/quote@1.0.47",
         "pkg:cargo/syn@2.0.119",
@@ -7153,11 +7116,11 @@
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pkg:cargo/aegiscrypt@0.1.0",
+      "bom-ref": "pkg:cargo/aegiscrypt@1.0.0-rc.1",
       "description": "Unreleased, unaudited AegisCrypt workspace.",
       "name": "AegisCrypt",
       "type": "application",
-      "version": "0.1.0"
+      "version": "1.0.0-rc.1"
     },
     "properties": [
       {

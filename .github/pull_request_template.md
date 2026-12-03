@@ -31,6 +31,10 @@ the change is safe. Write "none" only if you are certain.
 - [ ] An ADR is added or updated if a guarantee, format, or policy changed.
 - [ ] `cargo fmt`, `cargo clippy`, `cargo test`, and the docs checks pass locally.
 - [ ] Commits are signed off (`git commit -s`).
+- [ ] Release/version, support matrix, dependency inventory, and migration notes
+      are updated when affected.
+- [ ] No release, SDK publication, or production-support claim is implied unless
+      every release gate has recorded approval.
 
 ## How was this tested?
 
