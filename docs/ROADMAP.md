@@ -142,6 +142,27 @@ memory-safety tooling was unavailable on the validation host, and dependency
 scanning is delegated to the existing CI jobs. The project remains unreleased,
 unaudited, and **not production-ready**.
 
+### Requested Phase 11 — Independent Audit Preparation
+
+The requested Phase 11 audit-preparation program is recorded in
+[`PHASE_11_AUDIT_PREPARATION_REPORT.md`](PHASE_11_AUDIT_PREPARATION_REPORT.md),
+with the full package in [`../audits/phase-11/`](../audits/phase-11/README.md).
+It prepares scope, engagement and review-request materials, cryptographic and
+protocol documentation, security assumptions, key-management and file-format
+indexes, a hashed test-vector inventory, a reproducible-build procedure, a
+generated dependency inventory and CycloneDX SBOM, fuzzing status, a vulnerability
+history, known limitations, a findings register, a remediation/independent-
+verification process, release blockers, and sign-off requirements. It also fixed
+documentation defects found during preparation and added a same-host reproducible
+build check.
+
+State is **preparation only**. No independent auditor has been engaged or has
+responded, no audit or external finding exists, and no fix has been independently
+verified. Fuzzing campaigns and dynamic memory-safety runs remain unexecuted, and
+local advisory scans were unavailable. The requested milestone stops here; the
+next action is external engagement, not further self-approval. The project remains
+unreleased, unaudited, and **not production-ready**.
+
 ### Note on pre-existing scaffolding
 
 A Cargo workspace, ten placeholder crates, an initial `aegis-core`, tests, and a CI

@@ -32,6 +32,15 @@ individuals, developers, businesses, and organizations.
 > [`docs/PHASE_10_SECURITY_VALIDATION_REPORT.md`](docs/PHASE_10_SECURITY_VALIDATION_REPORT.md)
 > and the
 > [`vulnerability register`](docs/PHASE_10_VULNERABILITY_REGISTER.md).
+> The requested Phase 11 audit-preparation package is now in
+> [`audits/phase-11/`](audits/phase-11/README.md): scope, engagement request,
+> cryptographic and protocol packages, test-vector inventory, generated
+> dependency inventory and CycloneDX SBOM, reproducible-build procedure, fuzzing
+> status, vulnerability history, known limitations, findings register, release
+> blockers, and sign-off requirements. **It is preparation only.** No independent
+> auditor has been engaged, no review has occurred, and no finding has been
+> remediated or independently verified. See
+> [`docs/PHASE_11_AUDIT_PREPARATION_REPORT.md`](docs/PHASE_11_AUDIT_PREPARATION_REPORT.md).
 > AegisCrypt is **not production-ready**, has **not been independently audited**,
 > and does **not** implement any original encryption algorithm. Do not protect
 > real data with it yet.
@@ -165,6 +174,7 @@ AegisCrypt/
 │   └── aegis-ffi/          # Versioned C ABI for cross-language SDKs
 ├── applications/           # desktop/, mobile/, cli/
 ├── sdk/                    # .NET, Python, Kotlin, Swift, C++ source bindings
+├── audits/                 # Independent-review preparation packages
 ├── specifications/         # Normative specs and requirements
 ├── research/               # Original research — NOT for production
 ├── docs/                   # Roadmap, policies, ADRs
@@ -209,6 +219,12 @@ supported, audited, or safe to deploy.
 | [`docs/PHASE_10_SECURITY_VALIDATION_REPORT.md`](docs/PHASE_10_SECURITY_VALIDATION_REPORT.md) | Phase 10 adversarial test matrix, evidence, findings, and limitations |
 | [`docs/PHASE_10_VULNERABILITY_REGISTER.md`](docs/PHASE_10_VULNERABILITY_REGISTER.md) | Phase 10 findings, severity, remediation, and retest state |
 | [`docs/PHASE_10_REPRODUCIBLE_TESTS.md`](docs/PHASE_10_REPRODUCIBLE_TESTS.md) | Phase 10 commands, environment, and expected results for retesting |
+| [`docs/PHASE_11_AUDIT_PREPARATION_REPORT.md`](docs/PHASE_11_AUDIT_PREPARATION_REPORT.md) | Phase 11 audit-preparation summary, remediation, and blockers |
+| [`audits/phase-11/README.md`](audits/phase-11/README.md) | Independent-review preparation package index; no audit has occurred |
+| [`audits/phase-11/AUDIT_SCOPE.md`](audits/phase-11/AUDIT_SCOPE.md) | Review scope, components, questions, and exclusions |
+| [`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md) | Explicit release blockers and current state |
+| [`audits/phase-11/SIGNOFF.md`](audits/phase-11/SIGNOFF.md) | Required independent roles and sign-off conditions |
+| [`audits/phase-11/sbom/aegis.cdx.json`](audits/phase-11/sbom/aegis.cdx.json) | Generated CycloneDX 1.5 SBOM |
 | [`sdk/README.md`](sdk/README.md) | Language-binding status and local setup |
 | [`examples/DEVELOPER_INTEGRATIONS.md`](examples/DEVELOPER_INTEGRATIONS.md) | Web, desktop, mobile, backend, and database patterns |
 | [`docs/adr/ADR-0012-secure-messaging.md`](docs/adr/ADR-0012-secure-messaging.md) | Noise `XX` messaging decision and rationale |
