@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="aegiscrypt-logo-title aegiscrypt-logo-desc">
+  <title id="aegiscrypt-logo-title">AegisCrypt</title>
+  <desc id="aegiscrypt-logo-desc">A blue shield containing a stylized lowercase "a" and a keyhole.</desc>
+  <defs>
+    <linearGradient id="aegiscrypt-shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5AA7FF"/>
+      <stop offset="0.55" stop-color="#1F6BFF"/>
+      <stop offset="1" stop-color="#0B46C8"/>
+    </linearGradient>
+    <linearGradient id="aegiscrypt-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield -->
+  <path d="M128 8 231 46v78c0 61-44 103-103 124C69 227 25 185 25 124V46Z" fill="url(#aegiscrypt-shield)"/>
+  <path d="M128 8 231 46v78c0 61-44 103-103 124C69 227 25 185 25 124V46Z" fill="none" stroke="#08245E" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M128 22 217 55v68c0 53-38 90-89 109-51-19-89-56-89-109V55Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4"/>
+
+  <!-- Stylized lowercase "a" / keyhole -->
+  <g fill="#FFFFFF">
+    <path d="M126 72a54 54 0 0 0 0 108 54 54 0 0 0 51-36l-24-8a29 29 0 1 1 0-20l24-8a54 54 0 0 0-51-36Zm0 24a30 30 0 1 1 0 60 30 30 0 0 1 0-60Z"/>
+    <rect x="164" y="76" width="26" height="104" rx="13"/>
+    <circle cx="126" cy="126" r="13" opacity="0.95"/>
+  </g>
+
+  <!-- Highlight -->
+  <path d="M128 22 217 55v30c-23-13-52-21-89-21s-66 8-89 21V55Z" fill="url(#aegiscrypt-sheen)"/>
+</svg>

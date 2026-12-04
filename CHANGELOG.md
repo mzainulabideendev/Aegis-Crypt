@@ -10,6 +10,19 @@ is not a general-availability (GA) release or a production-readiness claim. See
 [`release/RELEASE_GATES.md`](release/RELEASE_GATES.md) and
 [`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md).
 
+## Unreleased
+
+### Added
+
+- AegisCrypt logo (`assets/aegiscrypt-logo.svg`) and README branding.
+
+### Fixed
+
+- Resolved the Clippy findings that failed the `-D warnings` lint gate:
+  `aegis-format` now uses `u32::is_multiple_of` for chunk-size validation, and
+  `aegis-ffi` uses C-string literals and `Option::is_none_or` for progress
+  callbacks. Both APIs are available on the declared Rust 1.87 MSRV.
+
 ## 1.0.0-rc.1 — unpublished release preparation (2026-12-03)
 
 **Classification:** proposed release candidate; not tagged or published.

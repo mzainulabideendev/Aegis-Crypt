@@ -1,7 +1,13 @@
-# AegisCrypt
+<p align="center">
+  <img src="assets/aegiscrypt-logo.svg" alt="AegisCrypt logo" width="128" height="128">
+</p>
 
-**A universal, cross-platform, open-source-first encryption ecosystem** for
-individuals, developers, businesses, and organizations.
+<h1 align="center">AegisCrypt</h1>
+
+<p align="center">
+  <strong>A universal, cross-platform, open-source-first encryption ecosystem</strong>
+  for individuals, developers, businesses, and organizations.
+</p>
 
 > **Status: Phase 2B implementation is complete; CI and independent review are
 > pending.** The requested Phase 4 cryptographic core, requested Phase 5 secure

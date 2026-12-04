@@ -339,7 +339,7 @@ fn validate_fields(fields: &ProfileFields) -> Result<(), FormatError> {
 
 /// Rejects unsupported resource profiles and all values not on the allowlist.
 pub fn validate_chunk_size(size: u32) -> Result<(), FormatError> {
-    if !(MIN_CHUNK_SIZE..=MAX_CHUNK_SIZE).contains(&size) || size % MIN_CHUNK_SIZE != 0 {
+    if !(MIN_CHUNK_SIZE..=MAX_CHUNK_SIZE).contains(&size) || !size.is_multiple_of(MIN_CHUNK_SIZE) {
         return Err(FormatError::InvalidChunkSize);
     }
     Ok(())

@@ -78,17 +78,17 @@ pub extern "C" fn aegis_api_version() -> u32 {
 #[no_mangle]
 pub extern "C" fn aegis_status_name(status: i32) -> *const c_char {
     match status {
-        0 => b"AEGIS_SUCCESS\0".as_ptr().cast(),
-        1 => b"AEGIS_INVALID_ARGUMENT\0".as_ptr().cast(),
-        2 => b"AEGIS_IO_FAILURE\0".as_ptr().cast(),
-        3 => b"AEGIS_OUTPUT_EXISTS\0".as_ptr().cast(),
-        4 => b"AEGIS_AUTHENTICATION_FAILURE\0".as_ptr().cast(),
-        5 => b"AEGIS_RESOURCE_LIMIT\0".as_ptr().cast(),
-        6 => b"AEGIS_UNSUPPORTED_PROFILE\0".as_ptr().cast(),
-        7 => b"AEGIS_CRYPTO_FAILURE\0".as_ptr().cast(),
-        8 => b"AEGIS_PUBLICATION_DURABILITY_FAILURE\0".as_ptr().cast(),
-        9 => b"AEGIS_OPERATION_CANCELLED\0".as_ptr().cast(),
-        _ => b"AEGIS_INTERNAL_FAILURE\0".as_ptr().cast(),
+        0 => c"AEGIS_SUCCESS".as_ptr().cast(),
+        1 => c"AEGIS_INVALID_ARGUMENT".as_ptr().cast(),
+        2 => c"AEGIS_IO_FAILURE".as_ptr().cast(),
+        3 => c"AEGIS_OUTPUT_EXISTS".as_ptr().cast(),
+        4 => c"AEGIS_AUTHENTICATION_FAILURE".as_ptr().cast(),
+        5 => c"AEGIS_RESOURCE_LIMIT".as_ptr().cast(),
+        6 => c"AEGIS_UNSUPPORTED_PROFILE".as_ptr().cast(),
+        7 => c"AEGIS_CRYPTO_FAILURE".as_ptr().cast(),
+        8 => c"AEGIS_PUBLICATION_DURABILITY_FAILURE".as_ptr().cast(),
+        9 => c"AEGIS_OPERATION_CANCELLED".as_ptr().cast(),
+        _ => c"AEGIS_INTERNAL_FAILURE".as_ptr().cast(),
     }
 }
 
@@ -156,7 +156,7 @@ pub unsafe extern "C" fn aegis_encrypt_file_password_with_progress(
             ..FileOptions::default()
         };
         encrypt_file_with_password_with_progress(input, output, password, &options, |state| {
-            progress.map_or(true, |callback| {
+            progress.is_none_or(|callback| {
                 callback(
                     state.bytes_processed,
                     state.total_bytes.unwrap_or(u64::MAX),
@@ -215,7 +215,7 @@ pub unsafe extern "C" fn aegis_decrypt_file_password_with_progress(
         let output = unsafe { path_from_bytes(output, output_len)? };
         let password = unsafe { bytes(password, password_len, MAX_PASSWORD_LEN)? };
         decrypt_file_with_password_with_progress(input, output, password, |state| {
-            progress.map_or(true, |callback| {
+            progress.is_none_or(|callback| {
                 callback(
                     state.bytes_processed,
                     state.total_bytes.unwrap_or(u64::MAX),
@@ -302,7 +302,7 @@ fn folder_progress(
     state: FolderProgress,
     context: *mut c_void,
 ) -> bool {
-    progress.map_or(true, |callback| {
+    progress.is_none_or(|callback| {
         callback(
             state.files_completed,
             state.files_total,
