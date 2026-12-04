@@ -52,9 +52,9 @@
 > real data with it yet.
 >
 > The requested Phase 12 release-preparation work adds operational gates and
-> documentation only: `1.0.0-rc.1` is an unpublished preparation version, no
-> production provider is approved, and no release artifacts or SDK packages are
-> available. See
+> documentation only: `1.0.0-rc.1` is a public pre-release for evaluation, no
+> production provider is approved, and no signed production artifacts or SDK
+> packages are available. See
 > [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md)
 > and [`release/RELEASE_GATES.md`](release/RELEASE_GATES.md).
 

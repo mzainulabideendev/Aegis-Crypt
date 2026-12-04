@@ -3,7 +3,8 @@
 - **Assessment date:** 2026-12-03
 - **Decision:** **NO-GO** for a production release, SDK publication, or
   downloadable release artifact.
-- **Prepared version:** `1.0.0-rc.1`, not tagged or published.
+- **Prepared version:** `1.0.0-rc.1`, published as a public pre-release for
+  evaluation only (not tagged as a GA release).
 - **Public repository:** <https://github.com/mzainulabideendev/Aegis-Crypt>
 - **Audit/certification:** no independent audit or certification is claimed.
 

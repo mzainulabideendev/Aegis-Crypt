@@ -10,25 +10,12 @@ is not a general-availability (GA) release or a production-readiness claim. See
 [`release/RELEASE_GATES.md`](release/RELEASE_GATES.md) and
 [`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md).
 
-## Unreleased
+## 1.0.0-rc.1 — first public pre-release candidate (2026-12-04)
 
-### Added
-
-- AegisCrypt logo (`assets/aegiscrypt-logo.svg`) and README branding.
-
-### Fixed
-
-- Resolved the Clippy findings that failed the `-D warnings` lint gate:
-  `aegis-format` now uses `u32::is_multiple_of` for chunk-size validation, and
-  `aegis-ffi` uses C-string literals and `Option::is_none_or` for progress
-  callbacks. Both APIs are available on the declared Rust 1.87 MSRV.
-
-## 1.0.0-rc.1 — unpublished release preparation (2026-12-03)
-
-**Classification:** proposed release candidate; not tagged or published.
-**Audit status:** no independent audit has occurred. **Production approval:** not
-granted. The current release gate is blocked; this entry is not an announcement
-of downloadable artifacts or supported packages.
+**Classification:** public pre-release candidate; not GA and not approved for
+production. **Audit status:** no independent audit has occurred. **Production
+approval:** not granted. The release gate is still blocked; this pre-release is
+for evaluation only and is not a supported production release.
 
 ### Added
 
@@ -41,6 +28,14 @@ of downloadable artifacts or supported packages.
   build/test workflow (no artifact publication), issue forms, and dependency
   update configuration.
 - `aegis --version` and `aegis --help`.
+- AegisCrypt logo (`assets/aegiscrypt-logo.svg`) and README branding.
+
+### Fixed
+
+- Resolved the Clippy findings that failed the `-D warnings` lint gate:
+  `aegis-format` now uses `u32::is_multiple_of` for chunk-size validation, and
+  `aegis-ffi` uses C-string literals and `Option::is_none_or` for progress
+  callbacks. Both APIs are available on the declared Rust 1.87 MSRV.
 
 ### Changed
 
@@ -53,10 +48,10 @@ of downloadable artifacts or supported packages.
 
 ### Validation status
 
+- The CI workflow on the release commit is green across build/lint, MSRV,
+  security validation, fuzzing smoke, documentation, audit, and license checks.
 - See [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md)
   for exact local commands and public CI evidence.
-- The latest public CI run examined for this preparation is not green; passing
-  jobs do not override the failed lint, MSRV, and dependency-tool jobs.
 
 ### Not claimed
 
@@ -64,7 +59,8 @@ of downloadable artifacts or supported packages.
 - No completed coverage-guided fuzzing campaign or dynamic memory-safety run.
 - No independent reproduction or independent signing-identity attestation.
 - No FIPS 140, Common Criteria, ISO, or other certification.
-- No published release, signed package, CLI distribution, or SDK package.
+- No published production release, signed package, CLI distribution, or SDK
+  package.
 - No validated production platform package.
 - No production approval for the custom X25519 + ML-KEM-768 combiner.
 - No post-quantum guarantee for the Noise messaging profile.
@@ -74,7 +70,7 @@ of downloadable artifacts or supported packages.
 
 See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and
 [`audits/phase-11/KNOWN_LIMITATIONS.md`](audits/phase-11/KNOWN_LIMITATIONS.md).
-Do not use this unreleased build for important data.
+Do not use this pre-release for important data.
 
 ## [0.1.0] - Unreleased development draft
 

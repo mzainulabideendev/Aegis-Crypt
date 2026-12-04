@@ -1,7 +1,8 @@
 {
   "release": "1.0.0-rc.1",
+  "release_type": "pre-release",
   "decision": "blocked",
-  "published": false,
+  "published": true,
   "gates": [
     { "id": "stable-specifications", "status": "blocked", "evidence": null },
     { "id": "production-provider-review", "status": "blocked", "evidence": null },

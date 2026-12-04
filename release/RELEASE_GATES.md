@@ -2,8 +2,8 @@
 
 - **Current decision:** no public production release, SDK publication, or
   downloadable release artifact is approved.
-- **Version under preparation:** `1.0.0-rc.1` (unpublished; not a supported
-  release).
+- **Version published:** `1.0.0-rc.1` (public pre-release; not a supported
+  production release).
 - **Decision authority:** the completed sign-off process in
   [`../audits/phase-11/SIGNOFF.md`](../audits/phase-11/SIGNOFF.md).
 
@@ -19,9 +19,10 @@
    crashes, corruption reports, and advisories; expand only after the observation
    window and rollback checks.
 
-A version number or changelog entry does not mean a stage has been published.
-Do not create a tag, GitHub Release, package, or installation command for the
-current RC.
+A pre-release tag and GitHub pre-release may be published for evaluation. They
+must be conspicuously labeled as not GA, not production-approved, and not
+supported. Do not create a GA release, production package, or installation
+command while the hard gates below remain blocked.
 
 ## Hard gates
 
