@@ -29,9 +29,10 @@ class SecuritySettingsScreen extends StatelessWidget {
         const StatusBanner(
           title: 'Key storage is not configured in this build',
           message:
-              'No keys exist yet because the native engine and key manager are '
-              'not connected. This screen describes the required policy; it '
-              'does not claim that a keyring has been tested on this machine.',
+              'File encryption is linked to the native engine, but no key '
+              'manager, recipient store, or OS keyring is connected yet. This '
+              'screen describes the required policy; it does not claim that a '
+              'keyring has been tested on this machine.',
           tone: BadgeTone.warning,
           icon: Icons.key_off_outlined,
         ),

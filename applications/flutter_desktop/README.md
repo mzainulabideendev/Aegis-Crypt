@@ -1,13 +1,15 @@
 # AegisCrypt Desktop (Flutter)
 
-**Status: Milestone 1 — desktop foundation and application shell. Not
-production-ready. The Rust cryptographic engine is not linked in this build.**
+**Status: Milestone 2 — native engine integration. Windows validated, Linux not
+validated. Not production-ready. The Rust cryptographic engine is linked on
+Windows builds and performs real file encryption and decryption, but the core
+and file format remain un-audited.**
 
 This is the Flutter desktop host required by the desktop implementation
 specification. It is separate from the older Avalonia development shell in
-[`../desktop/`](../desktop/) and does not replace it. The Rust core,
-`aegis-file`, `aegis-format`, and the versioned `aegis-ffi` C ABI remain the
-only cryptographic implementation for later milestones.
+[`../desktop/`](../desktop/) and does not replace it. All cryptography is
+delegated to the existing Rust core (`aegis-file`, `aegis-format`) through the
+versioned `aegis-ffi` C ABI. No cryptographic algorithm is implemented in Dart.
 
 ## What is implemented
 
@@ -17,6 +19,22 @@ only cryptographic implementation for later milestones.
   Encrypt Folders, Decrypt Folders, Secure File Vault, Key Management, Password
   Protection, Recipient Management, Operation History, Security Settings,
   Application Settings, and About AegisCrypt.
+- Real file and folder encryption/decryption on the four Files/Folders screens:
+  - path fields with native Browse dialogs (Win32 common dialogs on Windows;
+    `zenity`/`kdialog` on Linux when installed);
+  - password entry with confirmation for encryption and reveal/hide;
+  - chunk-level progress by byte and file count;
+  - cooperative cancellation through a shared native cancel flag;
+  - clear, engine-derived success, cancellation, and failure messages.
+- A reviewed Dart FFI layer that:
+  - verifies the `aegis-ffi` ABI version before use;
+  - marshals UTF-8 paths into bounded native buffers;
+  - passes passwords in native buffers that are zeroed after use;
+  - runs each operation on a worker isolate so the UI stays responsive;
+  - maps native status codes to stable, non-secret error text.
+- Engine readiness is shown as **Engine linked**, **Engine not found**, **ABI
+  mismatch**, or **Loading** in the top bar, dashboard, About, and on every
+  operation screen. Operations stay disabled unless the ABI check succeeds.
 - Light, dark, and system themes from the branded blue palette. The choice is
   persisted in a non-secret JSON preferences file and restored at launch.
 - Keyboard navigation and shortcuts:
@@ -25,29 +43,38 @@ only cryptographic implementation for later milestones.
   - `Ctrl+,` settings, `F1` about, `Ctrl+1..5` primary destinations
 - Accessible controls with semantics labels, selected states, tooltips, focus
   traversal, and responsive layouts.
-- A real native Windows runner: centered and clamped to the monitor work area,
+- A native Windows runner: centered and clamped to the monitor work area,
   minimum size, branded icon, version resource, and dark window decorations.
-- Detailed, honest screen contracts. Unimplemented workflows describe their
-  planned behaviour and security invariants; they never show fake file pickers,
-  fake password fields, or mock encryption actions.
+- CMake install rules that place `aegis_ffi.dll` (Windows) or
+  `libaegis_ffi.so` (Linux) beside the executable in the release bundle.
+- A GitHub Actions release workflow that builds both bundles, attaches SHA-256
+  checksums, and publishes a GitHub pre-release on `v*` tags.
 
 ## What is not implemented
 
-- No Rust engine connection, no file or folder encryption, and no decryption.
-- No file/folder pickers, drag and drop, notifications, or progress reporting.
-- No SQLite integration, key vault, OS keyring, or key management.
-- No recipient workflow, history persistence, updater, installer, or packages.
-- No Linux runtime validation. The Linux runner is generated but has not been
-  built or tested on a Linux host in this milestone.
-- No independent security audit, code signing, or release artifacts.
+- No secure file vault, key management, OS keyring, or password manager. Those
+  screens describe their required contract but perform no action.
+- No recipient management UI, even though the C ABI supports recipient
+  operations; the Flutter layer only wires password-based file/folder
+  operations in this milestone.
+- No SQLite metadata database, operation-history persistence, notifications,
+  updater, installer, or code signing.
+- No drag-and-drop file intake yet (keyboard shortcuts and native pickers are
+  available).
+- **No Linux runtime validation.** The Linux build path, CMake bundling, and
+  workflow exist, but nothing in this milestone was built or run on a Linux
+  host.
+- No macOS build or distribution.
+- No independent security audit or signed release artifact.
 
 See the repository
-[`docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md`](../../docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md)
+[`docs/MILESTONE_2_DESKTOP_ENGINE_REPORT.md`](../../docs/MILESTONE_2_DESKTOP_ENGINE_REPORT.md)
 for test evidence and the exact remaining work.
 
 ## Prerequisites
 
 - Flutter 3.47.2 (Dart 3.13.2) or a compatible later stable release.
+- Rust with the `x86_64-pc-windows-msvc` target for a Windows desktop build.
 - Windows 10/11 with Visual Studio 2022/2026 including the Desktop development
   with C++ workload and a Windows 10/11 SDK, for `flutter build windows`.
 - Linux build prerequisites from the Flutter documentation (clang, CMake,
@@ -55,7 +82,13 @@ for test evidence and the exact remaining work.
 
 ## Build and run
 
-```bash
+The native engine must be built before the Flutter bundle so CMake can copy the
+library next to the executable.
+
+```powershell
+# Windows: builds target/x86_64-pc-windows-msvc/release/aegis_ffi.dll
+./tool/build_native.ps1
+
 cd applications/flutter_desktop
 flutter pub get
 flutter analyze
@@ -63,36 +96,76 @@ flutter test
 flutter build windows --release
 ```
 
-The Windows executable is written to:
+```bash
+# Linux: builds target/release/libaegis_ffi.so
+bash tool/build_native.sh
+
+cd applications/flutter_desktop
+flutter pub get
+flutter analyze
+flutter test
+flutter build linux --release
+```
+
+`tool/build_windows.ps1` and `bash tool/build_linux.sh` run the native build followed
+by the Flutter analyze, test, and release build in one step.
+
+The Windows executable and bundled engine are written to:
 
 ```
 build/windows/x64/runner/Release/aegiscrypt.exe
+build/windows/x64/runner/Release/aegis_ffi.dll
 ```
 
 Set `FLUTTER_SUPPRESS_ANALYTICS=true` and pass `--no-version-check` if the SDK
 should not contact the network for version checks.
 
+### Engine discovery order
+
+At runtime the Dart layer looks for the native library in this order:
+
+1. the `AEGIS_FFI_LIBRARY` environment variable (exact file path);
+2. beside the executable;
+3. a `native/<platform>/` directory beside the executable;
+4. Cargo `target/` directories (development and test convenience only).
+
+If none is found, the UI reports **Engine not found** and disables operations.
+If a library is found but its ABI version is not supported, the UI reports
+**ABI mismatch** and still disables operations.
+
 ## Structure
 
 ```
 lib/
-├── app.dart                     # MaterialApp, theme injection
+├── app.dart                     # MaterialApp, theme + engine injection
 ├── core/
 │   ├── app_info.dart            # Versions, algorithm copy, release status
 │   ├── app_section.dart         # Navigation model for all 13 screens
 │   ├── settings_store.dart      # Non-secret JSON preferences
 │   ├── theme.dart               # Light/dark Material 3 themes
-│   └── theme_controller.dart    # Theme state and persistence
+│   ├── theme_controller.dart    # Theme state and persistence
+│   └── engine/
+│       ├── aegis_engine.dart    # FFI bindings, isolate runner, cancel/progress
+│       ├── engine_controller.dart # Shared engine readiness state
+│       ├── native_allocator.dart  # Native malloc/free and zeroization
+│       ├── native_file_dialog.dart # Win32 / zenity / kdialog pickers
+│       ├── native_library.dart  # Library discovery
+│       └── operation_models.dart # Results, progress, failures
 ├── features/
 │   ├── shell/                   # Responsive navigation and top bar
-│   ├── dashboard/               # Overview, quick actions, provider status
-│   ├── files/                   # Encrypt/decrypt files and folders shells
+│   ├── dashboard/               # Overview, quick actions, engine status
+│   ├── files/                   # Real encrypt/decrypt screens + shared form
 │   ├── protection/              # Vault, keys, passwords, recipients shells
 │   ├── records/                 # Empty metadata-only history
 │   ├── settings/                # Application and security settings
 │   ├── about/                   # Components, shortcuts, release status
 │   └── common/                  # Shared plan/contract screen
 └── widgets/                     # Logo, badges, cards, page frame
+
+test/
+├── app_shell_test.dart          # Shell, navigation, theme, engine states
+├── engine_integration_test.dart # Real DLL round-trip, tamper, cancel
+└── file_operation_flow_test.dart# Encrypt/decrypt/wrong-password via the UI
 ```
 
 ## Non-negotiable rules for future milestones
@@ -106,3 +179,5 @@ lib/
   controls that appear to work.
 - Do not claim production readiness, audit status, or platform support without
   evidence from tests that actually ran on that platform.
+- Publish distribution builds only through the tag-triggered release workflow,
+  never from a developer machine.

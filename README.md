@@ -213,17 +213,43 @@ Flutter application that will connect to the existing Rust core through the
 versioned C ABI. The older Avalonia development shell in
 [`applications/desktop/`](applications/desktop/) is preserved separately.
 
-**Current status: Milestone 1 — application shell only.** Navigation, all
-thirteen screens, responsive layouts, light/dark themes, accessibility, and
-keyboard shortcuts are implemented and tested. The Rust engine is **not
-linked** in this build, so the desktop UI performs no encryption or decryption
-and shows every unfinished workflow as unavailable. Do not use it to protect
-real data.
+**Current status: Milestone 2 — native engine integration (Windows validated).**
+Navigation, all thirteen screens, responsive layouts, light/dark themes,
+accessibility, and keyboard shortcuts are implemented and tested. The four
+file and folder screens now call the real `aegis-ffi` C ABI (`1.1`) for
+encryption and decryption through a worker isolate, with progress reporting and
+cooperative cancellation. Vault, key management, password protection,
+recipients, and operation history remain honest, unimplemented screens.
+
+Windows was built and exercised on the development host. The Linux build path
+and packaging exist but have **not** been validated on a Linux machine, and no
+platform is production-supported. Do not use these builds to protect
+irreplaceable data: the cryptographic core and file format have not been
+independently audited.
 
 Build and test instructions, the exact scope, and known gaps are documented in
 [`applications/flutter_desktop/README.md`](applications/flutter_desktop/README.md)
 and the
-[`Milestone 1 report`](docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md).
+[`Milestone 2 report`](docs/MILESTONE_2_DESKTOP_ENGINE_REPORT.md). The
+[`Milestone 1 report`](docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md) records
+the shell-only baseline.
+
+## GitHub Releases
+
+Distribution builds are published only through the
+[GitHub Releases](https://github.com/mzainulabideendev/Aegis-Crypt/releases) page and
+only when the
+[`desktop-release`](.github/workflows/desktop-release.yml) workflow succeeds
+from a `v*` tag. Each release is a GitHub **pre-release** and contains:
+
+- a Windows x64 ZIP (Flutter shell plus `aegis_ffi.dll`);
+- a Linux x64 `.tar.gz` (Flutter shell plus `libaegis_ffi.so`);
+- a SHA-256 checksum file next to each archive.
+
+The archives are **unsigned** and **unaudited**. A tag-triggered run has not
+been executed yet, so no desktop artifact is currently published. Never treat a
+mirror, a locally built binary, or a failed run as an official release. Source
+code remains the only supported distribution.
 
 ## Documentation index
 
@@ -258,6 +284,7 @@ and the
 | [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md) | Phase 12 release-readiness evidence and decision |
 | [`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md) | Validated support status (currently no production-supported platform) |
 | [`docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md`](docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md) | Flutter desktop Milestone 1 scope, test evidence, and remaining work |
+| [`docs/MILESTONE_2_DESKTOP_ENGINE_REPORT.md`](docs/MILESTONE_2_DESKTOP_ENGINE_REPORT.md) | Flutter desktop Milestone 2 native engine integration, release workflow, and evidence |
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Current cryptographic, product, and platform limitations |
 | [`docs/INSTALLATION.md`](docs/INSTALLATION.md) | Installation status (no signed packages available) |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Development-only user guidance |

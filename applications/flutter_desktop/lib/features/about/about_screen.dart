@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_info.dart';
+import '../../core/engine/aegis_engine.dart';
+import '../../core/engine/engine_controller.dart';
 import '../../widgets/aegis_mark.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/status_badge.dart';
 
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  const AboutScreen({super.key, required this.engineController});
+
+  final EngineController engineController;
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: engineController,
+      builder: (BuildContext context, Widget? child) =>
+          _buildPage(context, engineController.info),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, EngineInfo info) {
     final ThemeData theme = Theme.of(context);
     return PageFrame(
       children: <Widget>[
@@ -96,7 +108,7 @@ class AboutScreen extends StatelessWidget {
         const SizedBox(height: 18),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final Widget components = _ComponentCard();
+            final Widget components = _ComponentCard(info: info);
             final Widget shortcuts = const _ShortcutCard();
             if (constraints.maxWidth < 900) {
               return Column(
@@ -155,6 +167,10 @@ class AboutScreen extends StatelessWidget {
 }
 
 class _ComponentCard extends StatelessWidget {
+  const _ComponentCard({required this.info});
+
+  final EngineInfo info;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -174,15 +190,21 @@ class _ComponentCard extends StatelessWidget {
             value: 'Flutter / Dart',
             badge: StatusBadge(label: 'Active', tone: BadgeTone.success),
           ),
-          const _ComponentRow(
+          _ComponentRow(
             name: 'Cryptographic engine',
             value: 'Rust (aegis-file, aegis-format)',
-            badge: StatusBadge(label: 'Not linked', tone: BadgeTone.warning),
+            badge: StatusBadge(
+              label: info.isReady ? 'Linked' : 'Not loaded',
+              tone: info.isReady ? BadgeTone.success : BadgeTone.warning,
+            ),
           ),
-          const _ComponentRow(
+          _ComponentRow(
             name: 'Native bridge',
-            value: AppInfo.ffiAbi,
-            badge: StatusBadge(label: 'Milestone 2', tone: BadgeTone.info),
+            value: info.abiLabel,
+            badge: StatusBadge(
+              label: info.isReady ? 'Verified' : 'Unavailable',
+              tone: info.isReady ? BadgeTone.success : BadgeTone.warning,
+            ),
           ),
           const _ComponentRow(
             name: 'File format',

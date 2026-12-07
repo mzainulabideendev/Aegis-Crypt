@@ -87,6 +87,21 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Bundle the AegisCrypt Rust engine when it has been built for this target.
+# The build script is expected to run `cargo build -p aegis-ffi --release`
+# with the MSVC target before Flutter's CMake configure step.
+set(AEGIS_FFI_DLL "${CMAKE_CURRENT_SOURCE_DIR}/../../../target/x86_64-pc-windows-msvc/release/aegis_ffi.dll")
+if(EXISTS "${AEGIS_FFI_DLL}")
+  install(FILES "${AEGIS_FFI_DLL}"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+else()
+  message(WARNING
+    "aegis_ffi.dll was not found at ${AEGIS_FFI_DLL}. "
+    "The app will start with the engine unavailable. "
+    "Run applications/flutter_desktop/tool/build_native.ps1 first.")
+endif()
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

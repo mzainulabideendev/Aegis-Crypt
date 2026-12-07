@@ -2,17 +2,32 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_section.dart';
+import '../../core/engine/aegis_engine.dart';
+import '../../core/engine/engine_controller.dart';
 import '../../widgets/aegis_mark.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/status_badge.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key, required this.onNavigate});
+  const DashboardScreen({
+    super.key,
+    required this.onNavigate,
+    required this.engineController,
+  });
 
   final ValueChanged<AppSection> onNavigate;
+  final EngineController engineController;
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: engineController,
+      builder: (BuildContext context, Widget? child) =>
+          _buildPage(context, engineController.info),
+    );
+  }
+
+  Widget _buildPage(BuildContext context, EngineInfo info) {
     final ThemeData theme = Theme.of(context);
     return PageFrame(
       children: <Widget>[
@@ -21,26 +36,31 @@ class DashboardScreen extends StatelessWidget {
           title: 'Dashboard',
           titleKey: const Key('page-title-dashboard'),
           description:
-              'Your AegisCrypt desktop workspace. File operations are enabled '
-              'only when the production Rust engine is connected and tested.',
+              'Your AegisCrypt desktop workspace. File operations run through '
+              'the linked Rust engine when its ABI check succeeds.',
           actions: <Widget>[
             StatusBadge(
-              label: 'Desktop shell · Milestone 1',
-              tone: BadgeTone.info,
-              icon: Icons.terminal_rounded,
+              label: info.isReady ? 'Engine linked' : info.label,
+              tone: info.isReady ? BadgeTone.success : BadgeTone.warning,
+              icon: info.isReady
+                  ? Icons.memory_rounded
+                  : Icons.link_off_rounded,
             ),
           ],
         ),
         const SizedBox(height: 24),
-        _HeroCard(onNavigate: onNavigate),
+        _HeroCard(onNavigate: onNavigate, engineReady: info.isReady),
         const SizedBox(height: 18),
         StatusBanner(
-          title: 'Evaluation build — do not protect irreplaceable data',
-          message:
-              '${AppInfo.releaseStatus} The desktop shell is running, but the '
-              'Rust cryptographic engine is not linked in this milestone. No '
-              'file on this screen is encrypted or decrypted.',
-          tone: BadgeTone.danger,
+          title: info.isReady
+              ? 'Evaluation build — do not protect irreplaceable data'
+              : 'Evaluation build — the native engine is unavailable',
+          message: info.isReady
+              ? '${AppInfo.releaseStatus} The Rust engine is linked and its '
+                    'ABI is verified. Encryption and decryption are real, but '
+                    'the software and format are not independently audited.'
+              : '${AppInfo.releaseStatus} ${info.message}',
+          tone: info.isReady ? BadgeTone.danger : BadgeTone.warning,
           icon: Icons.gpp_bad_outlined,
           action: Align(
             alignment: Alignment.centerLeft,
@@ -54,9 +74,9 @@ class DashboardScreen extends StatelessWidget {
         const SizedBox(height: 24),
         _SectionLabel(
           title: 'Quick actions',
-          subtitle:
-              'Jump to a workflow. Unavailable actions explain their '
-              'milestone instead of pretending to run.',
+          subtitle: info.isReady
+              ? 'File and folder workflows are connected to the native engine.'
+              : 'Unavailable actions explain their state instead of pretending to run.',
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -99,7 +119,7 @@ class DashboardScreen extends StatelessWidget {
             final Widget recent = _RecentOperationsCard(
               onOpenHistory: () => onNavigate(AppSection.history),
             );
-            final Widget status = const _SystemStatusCard();
+            final Widget status = _SystemStatusCard(info: info);
             if (constraints.maxWidth < 980) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,9 +197,10 @@ class DashboardScreen extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.onNavigate});
+  const _HeroCard({required this.onNavigate, required this.engineReady});
 
   final ValueChanged<AppSection> onNavigate;
+  final bool engineReady;
 
   @override
   Widget build(BuildContext context) {
@@ -218,10 +239,14 @@ class _HeroCard extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Text(
-                  'AegisCrypt protects files with authenticated chunked '
-                  'encryption and fresh per-file keys. The desktop UI is ready '
-                  'for the Rust engine; every operation remains disabled until '
-                  'that integration is verified.',
+                  engineReady
+                      ? 'AegisCrypt protects files with authenticated chunked '
+                            'encryption and fresh per-file keys. The native Rust '
+                            'engine is linked and ready for real file operations.'
+                      : 'AegisCrypt protects files with authenticated chunked '
+                            'encryption and fresh per-file keys. The native '
+                            'engine is not available, so operations stay '
+                            'disabled until the library is installed.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.55,
@@ -472,7 +497,9 @@ class _RecentOperationsCard extends StatelessWidget {
 }
 
 class _SystemStatusCard extends StatelessWidget {
-  const _SystemStatusCard();
+  const _SystemStatusCard({required this.info});
+
+  final EngineInfo info;
 
   @override
   Widget build(BuildContext context) {
@@ -489,12 +516,12 @@ class _SystemStatusCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           const _StatusLine(label: 'Application', value: AppInfo.version),
-          const _StatusLine(
+          _StatusLine(
             label: 'Rust engine',
-            value: 'Not linked',
-            tone: BadgeTone.warning,
+            value: info.isReady ? 'Linked & verified' : info.label,
+            tone: info.isReady ? BadgeTone.success : BadgeTone.warning,
           ),
-          const _StatusLine(label: 'Native ABI', value: 'C ABI 1.1'),
+          _StatusLine(label: 'Native ABI', value: info.abiLabel),
           const _StatusLine(
             label: 'File format',
             value: 'v1 draft',

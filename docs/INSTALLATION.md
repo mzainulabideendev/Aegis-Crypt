@@ -20,6 +20,19 @@ other local processes, diagnostics, or shell history. Do not use real or
 important data with it. The CLI currently implements password-protected
 single-file operations only.
 
+## Desktop pre-release builds (GitHub Releases)
+
+The Flutter desktop application may publish unsigned Windows and Linux
+pre-release archives through the repository's
+[GitHub Releases](https://github.com/mzainulabideendev/Aegis-Crypt/releases)
+page. These builds are produced only by the tag-triggered
+[`desktop-release`](../.github/workflows/desktop-release.yml) workflow and are
+always marked as pre-releases with SHA-256 checksums.
+
+No desktop build has been published yet, and these archives are not signed, not
+audited, and not production-supported. Do not install an artifact from a
+mirror, and verify the published checksum before running anything.
+
 ## Future packages
 
 Install commands will be documented only after packages exist and their

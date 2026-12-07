@@ -106,6 +106,19 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
+# Bundle the AegisCrypt Rust engine when it has been built for this target.
+set(AEGIS_FFI_SO "${CMAKE_CURRENT_SOURCE_DIR}/../../../target/release/libaegis_ffi.so")
+if(EXISTS "${AEGIS_FFI_SO}")
+  install(FILES "${AEGIS_FFI_SO}"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+else()
+  message(WARNING
+    "libaegis_ffi.so was not found at ${AEGIS_FFI_SO}. "
+    "The app will start with the engine unavailable. "
+    "Run applications/flutter_desktop/tool/build_native.sh first.")
+endif()
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

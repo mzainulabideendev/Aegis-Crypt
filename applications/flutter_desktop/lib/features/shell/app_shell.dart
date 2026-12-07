@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_section.dart';
+import '../../core/engine/aegis_engine.dart';
+import '../../core/engine/engine_controller.dart';
 import '../../core/theme_controller.dart';
 import '../../widgets/aegis_mark.dart';
 import '../../widgets/status_badge.dart';
@@ -25,10 +27,12 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.themeController,
+    required this.engineController,
     this.initialSection = AppSection.dashboard,
   });
 
   final ThemeController themeController;
+  final EngineController engineController;
   final AppSection initialSection;
 
   @override
@@ -90,11 +94,22 @@ class _AppShellState extends State<AppShell> {
 
   Widget _screenFor(AppSection section) {
     return switch (section) {
-      AppSection.dashboard => DashboardScreen(onNavigate: _select),
-      AppSection.encryptFiles => const EncryptFilesScreen(),
-      AppSection.decryptFiles => const DecryptFilesScreen(),
-      AppSection.encryptFolders => const EncryptFoldersScreen(),
-      AppSection.decryptFolders => const DecryptFoldersScreen(),
+      AppSection.dashboard => DashboardScreen(
+        onNavigate: _select,
+        engineController: widget.engineController,
+      ),
+      AppSection.encryptFiles => EncryptFilesScreen(
+        engineController: widget.engineController,
+      ),
+      AppSection.decryptFiles => DecryptFilesScreen(
+        engineController: widget.engineController,
+      ),
+      AppSection.encryptFolders => EncryptFoldersScreen(
+        engineController: widget.engineController,
+      ),
+      AppSection.decryptFolders => DecryptFoldersScreen(
+        engineController: widget.engineController,
+      ),
       AppSection.vault => const VaultScreen(),
       AppSection.keys => const KeyManagementScreen(),
       AppSection.passwords => const PasswordProtectionScreen(),
@@ -104,7 +119,9 @@ class _AppShellState extends State<AppShell> {
       AppSection.appSettings => ApplicationSettingsScreen(
         themeController: widget.themeController,
       ),
-      AppSection.about => const AboutScreen(),
+      AppSection.about => AboutScreen(
+        engineController: widget.engineController,
+      ),
     };
   }
 
@@ -157,6 +174,7 @@ class _AppShellState extends State<AppShell> {
                           onOpenMenu: () =>
                               _scaffoldKey.currentState?.openDrawer(),
                           themeController: widget.themeController,
+                          engineController: widget.engineController,
                           compact: !expandedRail,
                         ),
                         const Divider(height: 1),
@@ -187,6 +205,7 @@ class _TopBar extends StatelessWidget {
     required this.showMenuButton,
     required this.onOpenMenu,
     required this.themeController,
+    required this.engineController,
     required this.compact,
   });
 
@@ -194,6 +213,7 @@ class _TopBar extends StatelessWidget {
   final bool showMenuButton;
   final VoidCallback onOpenMenu;
   final ThemeController themeController;
+  final EngineController engineController;
   final bool compact;
 
   @override
@@ -239,15 +259,26 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Tooltip(
-            message:
-                'The Rust cryptographic engine is not connected in this build.\n'
-                'Engine integration begins in ${AppInfo.engineMilestone}.',
-            child: const StatusBadge(
-              label: 'Engine not linked',
-              tone: BadgeTone.warning,
-              icon: Icons.link_off_rounded,
-            ),
+          AnimatedBuilder(
+            animation: engineController,
+            builder: (BuildContext context, Widget? child) {
+              final info = engineController.info;
+              return Tooltip(
+                message: info.message,
+                child: StatusBadge(
+                  label: info.label,
+                  tone: switch (info.availability) {
+                    EngineAvailability.ready => BadgeTone.success,
+                    EngineAvailability.loading => BadgeTone.info,
+                    EngineAvailability.abiMismatch => BadgeTone.danger,
+                    _ => BadgeTone.warning,
+                  },
+                  icon: info.isReady
+                      ? Icons.memory_rounded
+                      : Icons.link_off_rounded,
+                ),
+              );
+            },
           ),
           const SizedBox(width: 8),
           _ThemeMenu(controller: themeController),
