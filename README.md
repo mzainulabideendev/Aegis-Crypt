@@ -186,7 +186,7 @@ AegisCrypt/
 │   ├── aegis-format/       # Versioned container formats
 │   ├── aegis-sdk/          # High-level safe Rust facade
 │   └── aegis-ffi/          # Versioned C ABI for cross-language SDKs
-├── applications/           # desktop/, mobile/, cli/
+├── applications/           # flutter_desktop/, desktop/, mobile/, cli/
 ├── sdk/                    # .NET, Python, Kotlin, Swift, C++ source bindings
 ├── audits/                 # Independent-review preparation packages
 ├── specifications/         # Normative specs and requirements
@@ -203,6 +203,27 @@ AegisCrypt/
 Only `crates/` contains code intended to become production cryptography.
 Directories under `research/` are experiments and prototypes; nothing there is
 supported, audited, or safe to deploy.
+
+## Desktop application (Flutter)
+
+The Windows and Linux desktop host required by the desktop implementation
+specification lives in
+[`applications/flutter_desktop/`](applications/flutter_desktop/). It is a
+Flutter application that will connect to the existing Rust core through the
+versioned C ABI. The older Avalonia development shell in
+[`applications/desktop/`](applications/desktop/) is preserved separately.
+
+**Current status: Milestone 1 — application shell only.** Navigation, all
+thirteen screens, responsive layouts, light/dark themes, accessibility, and
+keyboard shortcuts are implemented and tested. The Rust engine is **not
+linked** in this build, so the desktop UI performs no encryption or decryption
+and shows every unfinished workflow as unavailable. Do not use it to protect
+real data.
+
+Build and test instructions, the exact scope, and known gaps are documented in
+[`applications/flutter_desktop/README.md`](applications/flutter_desktop/README.md)
+and the
+[`Milestone 1 report`](docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md).
 
 ## Documentation index
 
@@ -236,6 +257,7 @@ supported, audited, or safe to deploy.
 | [`docs/PHASE_11_AUDIT_PREPARATION_REPORT.md`](docs/PHASE_11_AUDIT_PREPARATION_REPORT.md) | Phase 11 audit-preparation summary, remediation, and blockers |
 | [`docs/PHASE_12_RELEASE_READINESS_REPORT.md`](docs/PHASE_12_RELEASE_READINESS_REPORT.md) | Phase 12 release-readiness evidence and decision |
 | [`docs/SUPPORT_MATRIX.md`](docs/SUPPORT_MATRIX.md) | Validated support status (currently no production-supported platform) |
+| [`docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md`](docs/MILESTONE_1_DESKTOP_FOUNDATION_REPORT.md) | Flutter desktop Milestone 1 scope, test evidence, and remaining work |
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | Current cryptographic, product, and platform limitations |
 | [`docs/INSTALLATION.md`](docs/INSTALLATION.md) | Installation status (no signed packages available) |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | Development-only user guidance |
@@ -261,9 +283,10 @@ supported, audited, or safe to deploy.
 
 ## Development
 
-Requirements: Rust 1.75 or newer for the default workspace build (`rustup`
-recommended), Python 3.9+ for the documentation checks. The optional
-`ml-dsa-provider` feature requires Rust 1.87 or newer.
+Requirements: Rust 1.87 or newer for the default workspace build (`rustup`
+recommended), Python 3.9+ for the documentation checks. The Flutter desktop
+host additionally requires Flutter 3.47+ and the platform build toolchain; see
+[`applications/flutter_desktop/README.md`](applications/flutter_desktop/README.md).
 
 ```bash
 cargo fmt --all -- --check
