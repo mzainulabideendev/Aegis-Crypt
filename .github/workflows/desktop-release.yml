@@ -224,6 +224,7 @@ jobs:
           - SHA-256 checksums beside each desktop archive and source bundles
           EOF
           gh release create "$TAG" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
             --title "AegisCrypt ${TAG}" \
             --notes-file notes.md \
             --prerelease
