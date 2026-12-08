@@ -118,7 +118,7 @@ dependencies = [
 name = "aegis-primitives"
 version = "1.0.0-rc.2"
 dependencies = [
- "aead 0.5.2",
+ "aead 0.6.1",
  "aegis-core",
  "aes-gcm 0.10.3",
  "chacha20poly1305 0.10.1",
@@ -147,7 +147,7 @@ dependencies = [
 name = "aegis-security-tests"
 version = "1.0.0-rc.2"
 dependencies = [
- "aead 0.5.2",
+ "aead 0.6.1",
  "aegis-core",
  "aegis-ffi",
  "aegis-file",
