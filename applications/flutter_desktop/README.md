@@ -1,9 +1,9 @@
 # AegisCrypt Desktop (Flutter)
 
-**Status: Milestone 2 — native engine integration. Windows validated, Linux not
-validated. Not production-ready. The Rust cryptographic engine is linked on
-Windows builds and performs real file encryption and decryption, but the core
-and file format remain un-audited.**
+**Status: Milestone 2 — native engine integration. Windows validated; Linux and
+macOS build paths added but not validated on hardware. Not production-ready. The
+Rust cryptographic engine is linked on Windows builds and performs real file
+encryption and decryption, but the core and file format remain un-audited.**
 
 This is the Flutter desktop host required by the desktop implementation
 specification. It is separate from the older Avalonia development shell in
@@ -21,7 +21,7 @@ versioned `aegis-ffi` C ABI. No cryptographic algorithm is implemented in Dart.
   Application Settings, and About AegisCrypt.
 - Real file and folder encryption/decryption on the four Files/Folders screens:
   - path fields with native Browse dialogs (Win32 common dialogs on Windows;
-    `zenity`/`kdialog` on Linux when installed);
+    `zenity`/`kdialog` on Linux when installed; `osascript` on macOS);
   - password entry with confirmation for encryption and reveal/hide;
   - chunk-level progress by byte and file count;
   - cooperative cancellation through a shared native cancel flag;
@@ -47,8 +47,11 @@ versioned `aegis-ffi` C ABI. No cryptographic algorithm is implemented in Dart.
   minimum size, branded icon, version resource, and dark window decorations.
 - CMake install rules that place `aegis_ffi.dll` (Windows) or
   `libaegis_ffi.so` (Linux) beside the executable in the release bundle.
-- A GitHub Actions release workflow that builds both bundles, attaches SHA-256
-  checksums, and publishes a GitHub pre-release on `v*` tags.
+- A macOS runner that links the universal `libaegis_ffi.dylib` and is re-signed
+  ad-hoc after the engine is bundled.
+- A GitHub Actions release workflow that builds Windows, Linux, and macOS
+  bundles plus Rust and SDK source tarballs, attaches SHA-256 checksums, and
+  publishes a GitHub pre-release on `v*` tags.
 
 ## What is not implemented
 
@@ -64,7 +67,8 @@ versioned `aegis-ffi` C ABI. No cryptographic algorithm is implemented in Dart.
 - **No Linux runtime validation.** The Linux build path, CMake bundling, and
   workflow exist, but nothing in this milestone was built or run on a Linux
   host.
-- No macOS build or distribution.
+- **No macOS runtime validation.** The macOS platform folder, universal dylib
+  bundling, and release job exist, but nothing was built or run on a Mac.
 - No independent security audit or signed release artifact.
 
 See the repository
@@ -78,7 +82,10 @@ for test evidence and the exact remaining work.
 - Windows 10/11 with Visual Studio 2022/2026 including the Desktop development
   with C++ workload and a Windows 10/11 SDK, for `flutter build windows`.
 - Linux build prerequisites from the Flutter documentation (clang, CMake,
-  Ninja, GTK 3 development headers) for a future Linux build.
+  Ninja, GTK 3 development headers) for a Linux build.
+- macOS with Xcode command-line tools for `flutter build macos`; the engine
+  script builds both `aarch64-apple-darwin` and `x86_64-apple-darwin` and joins
+  them with `lipo`.
 
 ## Build and run
 
@@ -107,8 +114,21 @@ flutter test
 flutter build linux --release
 ```
 
-`tool/build_windows.ps1` and `bash tool/build_linux.sh` run the native build followed
-by the Flutter analyze, test, and release build in one step.
+```bash
+# macOS: builds a universal target/release/libaegis_ffi.dylib
+bash tool/build_native_macos.sh
+
+cd applications/flutter_desktop
+flutter pub get
+flutter analyze
+flutter test
+flutter build macos --release
+```
+
+`tool/build_windows.ps1`, `bash tool/build_linux.sh`, and `bash tool/build_macos.sh`
+run the native build followed by the Flutter analyze, test, and release build in
+one step. The macOS script also copies the dylib into the `.app` and re-signs it
+ad-hoc.
 
 The Windows executable and bundled engine are written to:
 

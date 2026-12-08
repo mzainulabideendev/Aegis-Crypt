@@ -24,7 +24,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-cli"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-sdk",
  "zeroize",
@@ -32,7 +32,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-core"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "getrandom 0.2.12",
  "hex",
@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-ffi"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-file",
  "aegis-primitives",
@@ -50,7 +50,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-file"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-core",
  "aegis-format",
@@ -64,11 +64,11 @@ dependencies = [
 
 [[package]]
 name = "aegis-format"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 
 [[package]]
 name = "aegis-kdf"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-core",
  "argon2",
@@ -81,7 +81,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-kem"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-core",
  "aegis-primitives",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-keymanager"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-core",
  "aegis-kdf",
@@ -105,7 +105,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-message"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-core",
  "aegis-primitives",
@@ -116,7 +116,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-primitives"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aead 0.5.2",
  "aegis-core",
@@ -138,14 +138,14 @@ dependencies = [
 
 [[package]]
 name = "aegis-sdk"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-file",
 ]
 
 [[package]]
 name = "aegis-security-tests"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aead 0.5.2",
  "aegis-core",
@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "aegis-stream"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aegis-message",
  "aegis-primitives",

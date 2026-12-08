@@ -9,10 +9,17 @@ if (-not (Test-Path $cargo)) {
     $cargo = "cargo"
 }
 
+# Windows PowerShell 5.1 can turn native stderr (cargo warnings) into a
+# terminating error under $ErrorActionPreference = "Stop". Relax it for the
+# cargo call and check the exit code instead.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 & $cargo build -p aegis-ffi --release --target x86_64-pc-windows-msvc `
-    --manifest-path (Join-Path $repoRoot "Cargo.toml")
-if ($LASTEXITCODE -ne 0) {
-    throw "cargo build failed with exit code $LASTEXITCODE"
+    --manifest-path (Join-Path $repoRoot "Cargo.toml") 2>&1
+$cargoExit = $LASTEXITCODE
+$ErrorActionPreference = $previousPreference
+if ($cargoExit -ne 0) {
+    throw "cargo build failed with exit code $cargoExit"
 }
 
 $dll = Join-Path $repoRoot "target\x86_64-pc-windows-msvc\release\aegis_ffi.dll"

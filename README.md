@@ -240,16 +240,26 @@ Distribution builds are published only through the
 [GitHub Releases](https://github.com/mzainulabideendev/Aegis-Crypt/releases) page and
 only when the
 [`desktop-release`](.github/workflows/desktop-release.yml) workflow succeeds
-from a `v*` tag. Each release is a GitHub **pre-release** and contains:
+from a `v*` tag. Each release is a GitHub **pre-release** and contains every
+distribution the workflow builds from that tag:
 
-- a Windows x64 ZIP (Flutter shell plus `aegis_ffi.dll`);
-- a Linux x64 `.tar.gz` (Flutter shell plus `libaegis_ffi.so`);
-- a SHA-256 checksum file next to each archive.
+| Asset | Platform | Contents |
+|---|---|---|
+| `AegisCrypt-<version>-windows-x64.zip` | Windows x64 | Flutter shell plus `aegis_ffi.dll` |
+| `AegisCrypt-<version>-linux-x64.tar.gz` | Linux x64 | Flutter shell plus `libaegis_ffi.so` |
+| `AegisCrypt-<version>-macos-universal.zip` | macOS (arm64 + x86_64) | Flutter `.app` plus universal `libaegis_ffi.dylib`, ad-hoc signed |
+| `AegisCrypt-<version>-rust-src.tar.gz` | Source | Rust workspace crates and Cargo manifests |
+| `AegisCrypt-<version>-sdk-src.tar.gz` | Source | C, C++, .NET, Python, Kotlin, and Swift bindings |
+| `AegisCrypt-<version>-source-checksums.sha256` | Source | SHA-256 checksums for the source archives |
 
-The archives are **unsigned** and **unaudited**. A tag-triggered run has not
-been executed yet, so no desktop artifact is currently published. Never treat a
-mirror, a locally built binary, or a failed run as an official release. Source
-code remains the only supported distribution.
+Each desktop archive has a SHA-256 checksum file next to it. The Rust and SDK
+tarballs are **source-only**: no crate, NuGet, PyPI, Maven, or Swift package is
+published by this workflow. Every artifact is **unsigned** (macOS excepted, where
+the `.app` carries an ad-hoc, non-notarized signature) and **unaudited**. A
+tag-triggered run has not been executed yet, so no distribution artifact is
+currently published. Never treat a mirror, a locally built binary, or a failed
+run as an official release. Source code remains the only supported
+distribution.
 
 ## Documentation index
 

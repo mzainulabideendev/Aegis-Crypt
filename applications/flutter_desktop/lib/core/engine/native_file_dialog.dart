@@ -30,6 +30,14 @@ abstract final class NativeFileDialog {
         folder: false,
       );
     }
+    if (Platform.isMacOS) {
+      return _pickMacOS(
+        title: title,
+        save: save,
+        suggestedName: suggestedName,
+        folder: false,
+      );
+    }
     throw UnsupportedError(
       'A native file picker is not available on this platform.',
     );
@@ -44,9 +52,63 @@ abstract final class NativeFileDialog {
     if (Platform.isLinux) {
       return _pickLinux(title: title, folder: true);
     }
+    if (Platform.isMacOS) {
+      return _pickMacOS(title: title, folder: true);
+    }
     throw UnsupportedError(
       'A native folder picker is not available on this platform.',
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // macOS
+  // ---------------------------------------------------------------------------
+
+  static String _appleScriptString(String value) {
+    final String escaped = value
+        .replaceAll('\\', '\\\\')
+        .replaceAll('"', '\\"');
+    return '"$escaped"';
+  }
+
+  /// Uses the built-in `osascript` bridge so the app needs no extra plugin.
+  static Future<String?> _pickMacOS({
+    required String title,
+    bool save = false,
+    String? suggestedName,
+    required bool folder,
+  }) async {
+    final String prompt = _appleScriptString(title);
+    final String script;
+    if (folder) {
+      script = 'POSIX path of (choose folder with prompt $prompt)';
+    } else if (save) {
+      final String name = _appleScriptString(suggestedName ?? 'container.agc');
+      script =
+          'POSIX path of (choose file name with prompt $prompt '
+          'default name $name)';
+    } else {
+      script = 'POSIX path of (choose file with prompt $prompt)';
+    }
+
+    try {
+      final ProcessResult result = await Process.run('osascript', <String>[
+        '-e',
+        script,
+      ]);
+      if (result.exitCode == 0) {
+        final String value = (result.stdout as String).trim();
+        if (value.isNotEmpty) {
+          return value;
+        }
+      }
+      // A non-zero exit is the normal "user canceled" signal.
+      return null;
+    } on ProcessException {
+      throw UnsupportedError(
+        'The macOS file picker bridge (osascript) is unavailable.',
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------

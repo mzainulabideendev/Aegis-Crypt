@@ -107,10 +107,93 @@ jobs:
           path: stage/*
           if-no-files-found: error
 
+  macos:
+    name: macOS universal bundle
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@stable # toolchain name is the ref; not SHA-pinnable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build native engine
+        run: bash ./applications/flutter_desktop/tool/build_native_macos.sh
+      - name: Analyze and test
+        working-directory: applications/flutter_desktop
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: Build macOS release
+        working-directory: applications/flutter_desktop
+        run: flutter build macos --release
+      - name: Stage bundle
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then version="${GITHUB_REF_NAME}"; fi
+          app="applications/flutter_desktop/build/macos/Build/Products/Release/aegiscrypt.app"
+          cp target/release/libaegis_ffi.dylib "$app/Contents/MacOS/libaegis_ffi.dylib"
+          codesign --force --deep --sign - "$app"
+          rm -rf stage
+          mkdir -p "stage/AegisCrypt-${version}-macos-universal"
+          cp -R "$app" "stage/AegisCrypt-${version}-macos-universal/"
+          cp LICENSE-MIT LICENSE-APACHE README.md SECURITY.md "stage/AegisCrypt-${version}-macos-universal/"
+          (cd stage && ditto -c -k --keepParent "AegisCrypt-${version}-macos-universal" \
+            "AegisCrypt-${version}-macos-universal.zip")
+          (cd stage && shasum -a 256 "AegisCrypt-${version}-macos-universal.zip" \
+            > "AegisCrypt-${version}-macos-universal.zip.sha256")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-universal
+          path: stage/*
+          if-no-files-found: error
+
+  source-bundles:
+    name: Rust and SDK source bundles
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Stage source archives
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then version="${GITHUB_REF_NAME}"; fi
+          mkdir -p stage
+
+          rust_stage="stage/AegisCrypt-${version}-rust-src"
+          mkdir -p "$rust_stage"
+          cp -R crates "$rust_stage/crates"
+          cp Cargo.toml Cargo.lock VERSION LICENSE-MIT LICENSE-APACHE README.md SECURITY.md "$rust_stage/"
+          tar -C stage -czf "stage/AegisCrypt-${version}-rust-src.tar.gz" "AegisCrypt-${version}-rust-src"
+
+          sdk_stage="stage/AegisCrypt-${version}-sdk-src"
+          mkdir -p "$sdk_stage"
+          cp -R sdk "$sdk_stage/sdk"
+          cp VERSION LICENSE-MIT LICENSE-APACHE README.md SECURITY.md "$sdk_stage/"
+          tar -C stage -czf "stage/AegisCrypt-${version}-sdk-src.tar.gz" "AegisCrypt-${version}-sdk-src"
+
+          (cd stage && sha256sum \
+            "AegisCrypt-${version}-rust-src.tar.gz" \
+            "AegisCrypt-${version}-sdk-src.tar.gz" > "AegisCrypt-${version}-source-checksums.sha256")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: source-bundles
+          path: stage/*
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [windows, linux]
+    needs: [windows, linux, macos, source-bundles]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,7 +218,10 @@ jobs:
           Assets:
           - Windows x64 ZIP (Flutter shell + aegis_ffi.dll)
           - Linux x64 tar.gz (Flutter shell + libaegis_ffi.so)
-          - SHA-256 checksums beside each archive
+          - macOS universal ZIP (Flutter .app + libaegis_ffi.dylib, arm64 + x86_64)
+          - Rust workspace source tarball (crates + Cargo manifests)
+          - SDK source tarball (C, C++, .NET, Python, Kotlin, Swift bindings)
+          - SHA-256 checksums beside each desktop archive and source bundles
           EOF
           gh release create "$TAG" artifacts/* \
             --title "AegisCrypt ${TAG}" \

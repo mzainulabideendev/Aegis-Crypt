@@ -17,7 +17,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 edition = "2021"
 rust-version = "1.87"
 license = "MIT OR Apache-2.0"
@@ -58,17 +58,17 @@ x25519-dalek = "=3.0.0"
 snow = "=0.10.2"
 
 # Internal AegisCrypt crates.
-aegis-core = { path = "crates/aegis-core", version = "1.0.0-rc.1" }
-aegis-primitives = { path = "crates/aegis-primitives", version = "1.0.0-rc.1" }
-aegis-kdf = { path = "crates/aegis-kdf", version = "1.0.0-rc.1" }
-aegis-kem = { path = "crates/aegis-kem", version = "1.0.0-rc.1" }
-aegis-keymanager = { path = "crates/aegis-keymanager", version = "1.0.0-rc.1" }
-aegis-file = { path = "crates/aegis-file", version = "1.0.0-rc.1" }
-aegis-message = { path = "crates/aegis-message", version = "1.0.0-rc.1" }
-aegis-stream = { path = "crates/aegis-stream", version = "1.0.0-rc.1" }
-aegis-format = { path = "crates/aegis-format", version = "1.0.0-rc.1" }
-aegis-ffi = { path = "crates/aegis-ffi", version = "1.0.0-rc.1" }
-aegis-sdk = { path = "crates/aegis-sdk", version = "1.0.0-rc.1" }
+aegis-core = { path = "crates/aegis-core", version = "1.0.0-rc.2" }
+aegis-primitives = { path = "crates/aegis-primitives", version = "1.0.0-rc.2" }
+aegis-kdf = { path = "crates/aegis-kdf", version = "1.0.0-rc.2" }
+aegis-kem = { path = "crates/aegis-kem", version = "1.0.0-rc.2" }
+aegis-keymanager = { path = "crates/aegis-keymanager", version = "1.0.0-rc.2" }
+aegis-file = { path = "crates/aegis-file", version = "1.0.0-rc.2" }
+aegis-message = { path = "crates/aegis-message", version = "1.0.0-rc.2" }
+aegis-stream = { path = "crates/aegis-stream", version = "1.0.0-rc.2" }
+aegis-format = { path = "crates/aegis-format", version = "1.0.0-rc.2" }
+aegis-ffi = { path = "crates/aegis-ffi", version = "1.0.0-rc.2" }
+aegis-sdk = { path = "crates/aegis-sdk", version = "1.0.0-rc.2" }
 
 [profile.release]
 opt-level = 3

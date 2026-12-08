@@ -10,6 +10,26 @@ is not a general-availability (GA) release or a production-readiness claim. See
 [`release/RELEASE_GATES.md`](release/RELEASE_GATES.md) and
 [`audits/phase-11/RELEASE_BLOCKERS.md`](audits/phase-11/RELEASE_BLOCKERS.md).
 
+## 1.0.0-rc.2 — distribution update (2026-12-08)
+
+**Classification:** public pre-release candidate; not GA and not approved for
+production. **Audit status:** no independent audit has occurred.
+
+### Added
+
+- A macOS Flutter runner and `osascript`-based file/folder pickers, so the
+  desktop host has Windows, Linux, and macOS platform targets.
+- Universal (arm64 + x86_64) `libaegis_ffi.dylib` build and bundling scripts
+  (`tool/build_native_macos.sh`, `tool/build_macos.sh`).
+- The `desktop-release` workflow now also builds a macOS universal bundle and
+  attaches Rust and SDK source tarballs, with SHA-256 checksums for every
+  archive.
+
+### Changed
+
+- The README GitHub Releases section documents every published distribution
+  (Windows, Linux, macOS, and source bundles).
+
 ## 1.0.0-rc.1 — first public pre-release candidate (2026-12-04)
 
 **Classification:** public pre-release candidate; not GA and not approved for
