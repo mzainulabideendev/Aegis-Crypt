@@ -59,7 +59,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-x64
-          path: stage/*
+          path: |
+            stage/*.zip
+            stage/*.sha256
           if-no-files-found: error
 
   linux:
@@ -104,7 +106,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux-x64
-          path: stage/*
+          path: |
+            stage/*.tar.gz
+            stage/*.sha256
           if-no-files-found: error
 
   macos:
@@ -152,7 +156,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-universal
-          path: stage/*
+          path: |
+            stage/*.zip
+            stage/*.sha256
           if-no-files-found: error
 
   source-bundles:
@@ -187,7 +193,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: source-bundles
-          path: stage/*
+          path: |
+            stage/*.tar.gz
+            stage/*.sha256
           if-no-files-found: error
 
   publish:
@@ -223,8 +231,14 @@ jobs:
           - SDK source tarball (C, C++, .NET, Python, Kotlin, Swift bindings)
           - SHA-256 checksums beside each desktop archive and source bundles
           EOF
-          gh release create "$TAG" artifacts/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "AegisCrypt ${TAG}" \
-            --notes-file notes.md \
-            --prerelease
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*.zip artifacts/*.tar.gz artifacts/*.sha256 \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$TAG" artifacts/*.zip artifacts/*.tar.gz artifacts/*.sha256 \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "AegisCrypt ${TAG}" \
+              --notes-file notes.md \
+              --prerelease
+          fi
