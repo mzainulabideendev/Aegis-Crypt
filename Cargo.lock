@@ -126,7 +126,7 @@ dependencies = [
  "getrandom 0.2.12",
  "hex",
  "hkdf 0.12.4",
- "hmac 0.12.1",
+ "hmac 0.13.0",
  "ml-dsa",
  "ml-kem",
  "rand_core 0.6.4",
