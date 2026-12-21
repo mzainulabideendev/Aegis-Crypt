@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: dtolnay/rust-toolchain@1.87 # toolchain name is the ref; not SHA-pinnable
+      - uses: dtolnay/rust-toolchain@1.120 # toolchain name is the ref; not SHA-pinnable
       - name: Build workspace (MSRV)
         run: cargo build --workspace --locked
 
