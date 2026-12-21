@@ -46,7 +46,7 @@ getrandom = "=0.2.12"
 rand_core = { version = "=0.6.4", default-features = false, features = ["getrandom"] }
 
 # Post-quantum key encapsulation (FIPS 203).
-ml-kem = { version = "=0.2.3", features = ["zeroize"] }
+ml-kem = { version = "=0.3.4", features = ["zeroize"] }
 # Optional post-quantum signature provider (FIPS 204); requires Rust 1.87.
 ml-dsa = { version = "=0.1.2", default-features = false, features = ["alloc", "zeroize"] }
 
